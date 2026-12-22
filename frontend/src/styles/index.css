@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-jamun: #3b1e54;
+  --color-marigold: #ffb000;
+  --color-leaf: #1f7a4d;
+  --color-chilli: #d7372f;
+  --color-steel: #f3f5f7;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+}
+
+body { @apply bg-steel text-jamun font-sans; }
