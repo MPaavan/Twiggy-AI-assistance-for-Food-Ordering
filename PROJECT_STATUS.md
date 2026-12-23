@@ -1,4 +1,4 @@
 # Project status
-Done: skeleton, catalogue models, migration, seed, diet/allergen rules.
-Verified on SQLite only, not yet PostgreSQL. No Git commit or deployment yet.
-Next: users, auth, POST /api/eval/token, search, cart, orders.
+Done: foundation, auth, eval token, search, menu, cart, orders, guardrails, basic web UI.
+Tested on SQLite. New migration 0002 not yet run on PostgreSQL.
+Next: MCP server, then AI agent. Missing: profile editing, address.
