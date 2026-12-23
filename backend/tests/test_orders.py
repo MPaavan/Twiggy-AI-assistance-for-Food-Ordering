@@ -54,3 +54,10 @@ def test_changed_cart_and_bad_token(api):
     put(api, a, "ok", 2)
     assert api.post("/api/orders", json={"confirmation_id": cid}, headers=a).status_code == 400
     assert api.get("/api/cart", headers={"Authorization": "Bearer no"}).status_code == 401
+
+def test_city_change_empties_cart(api):
+    a = login(api)
+    put(api, a, "ok")
+    assert api.put("/api/me/city", json={"city": "Delhi"}, headers=a).json()["city"] == "Delhi"
+    assert api.get("/api/cart", headers=a).json()["items"] == []
+    assert put(api, a, "ok") == 400

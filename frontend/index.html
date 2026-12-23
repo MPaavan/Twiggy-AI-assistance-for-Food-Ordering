@@ -1,18 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Twiggy Genie</title>
-<script>
-  addEventListener("error", function (e) {
-    var p = document.createElement("pre");
-    p.style.cssText = "white-space:pre-wrap;color:#b00;padding:16px";
-    p.textContent = "Error: " + (e.message || "failed to load " + (e.target && (e.target.src || e.target.href)));
-    document.body.appendChild(p);
-  }, true);
-</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
 </head>
 <body>
-<div id="root"><p style="padding:16px">Loading Twiggy Genie… If this stays, the app script did not run.</p></div>
-<script type="module" src="/src/main.tsx"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

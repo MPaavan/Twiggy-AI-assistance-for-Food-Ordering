@@ -3,9 +3,9 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from app.core.db import SessionLocal
-from app.models import Token, User
+from app.models import CartItem, Token, User
 from app.safety import normalise_allergens
 from app.services import commerce as c
 
@@ -120,3 +120,17 @@ def track(oid: str, u=Depends(current), s=DB):
 @router.post("/orders/{oid}/cancel")
 def cancel(oid: str, u=Depends(current), s=DB):
     return c.cancel(s, u, oid)
+
+class City(BaseModel):
+    city: Literal["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai", "Delhi"]
+
+@router.get("/me")
+def me(u=Depends(current)):
+    return u.profile
+
+@router.put("/me/city")
+def change_city(body: City, u=Depends(current), s=DB):
+    if body.city != u.profile["city"]:
+        s.execute(delete(CartItem).where(CartItem.user_id == u.id))
+        u.profile = u.profile | {"city": body.city}
+    return u.profile
