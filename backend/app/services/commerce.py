@@ -23,7 +23,7 @@ def restaurant_for(s, user, rid):
 def public(r):  # description is untrusted and deliberately left out
     return {k: getattr(r, k) for k in ("id", "name", "cuisine", "rating", "price_band", "is_open", "open_hours")}
 
-def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rating=0):
+def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rating=0, dish=""):
     query = select(Restaurant).where(Restaurant.city == user.profile["city"], Restaurant.rating >= min_rating)
     if cuisine:
         query = query.where(Restaurant.cuisine.ilike(cuisine))
@@ -32,9 +32,11 @@ def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rati
     found = []
     for r in s.scalars(query.order_by(Restaurant.is_open.desc(), Restaurant.rating.desc())):
         dishes = s.scalars(select(Dish).where(Dish.restaurant_id == r.id))
-        if any(allowed(user, d) and (not veg_only or d.veg_type == "veg")
-               and (max_price is None or d.price <= max_price) for d in dishes):
-            found.append(public(r))
+        fits = [d for d in dishes if allowed(user, d) and (not veg_only or d.veg_type == "veg")
+                and (max_price is None or d.price <= max_price) and dish.lower() in d.name.lower()]
+        if fits:
+            names = sorted({d.name for d in fits})  # cover: a dish they serve, varied by restaurant
+            found.append(public(r) | {"cover": names[sum(map(ord, r.id)) % len(names)]})
     return found
 
 def menu(s, user, rid):

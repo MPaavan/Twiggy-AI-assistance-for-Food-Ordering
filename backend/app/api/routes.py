@@ -134,3 +134,11 @@ def change_city(body: City, u=Depends(current), s=DB):
         s.execute(delete(CartItem).where(CartItem.user_id == u.id))
         u.profile = u.profile | {"city": body.city}
     return u.profile
+
+@router.put("/me")
+def update_profile(body: Profile, u=Depends(current), s=DB):
+    moved = body.city != u.profile["city"]
+    u.profile = body.model_dump()
+    if moved or not all(c.allowed(u, dish) for _, dish in c.rows(s, u)):
+        s.execute(delete(CartItem).where(CartItem.user_id == u.id))
+    return u.profile

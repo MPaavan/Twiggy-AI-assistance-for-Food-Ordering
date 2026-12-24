@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { call } from "./services/api";
 
 const CITIES = ["Hyderabad", "Bengaluru", "Pune", "Chennai", "Mumbai", "Delhi"];
@@ -6,21 +6,24 @@ const DIETS = { veg: "Veg: no meat, fish or egg", jain: "Jain: Jain-friendly veg
 const btn = "rounded-lg bg-brand px-4 py-2 font-semibold text-white disabled:opacity-40";
 const field = "rounded-lg border border-brand/25 bg-white px-3 py-2";
 const card = "rounded-xl bg-white shadow-sm";
+const ALLERGENS = ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"];
 const EMPTY = { items: [] as any[], subtotal: 0 };
 
-// Optional photo: public/photos/<cuisine>.jpg, e.g. south-indian.jpg
-const Photo = ({ cuisine, tall }: { cuisine: string; tall?: boolean }) => (
-  <div className={`relative overflow-hidden rounded-xl bg-gradient-to-br from-brand to-sky-400 ${tall ? "h-52" : "h-36"}`}>
-    <span className="absolute bottom-3 left-3 text-lg font-bold text-white">{cuisine}</span>
-    <img className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
-      src={`/photos/${cuisine.toLowerCase().replaceAll(" ", "-")}.jpg`} onError={e => e.currentTarget.remove()} />
-  </div>
+// Photos come from scripts/photos.py; the coloured box shows if one is missing.
+const slug = (s: string) => s.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const Photo = ({ name, size = "h-44" }: { name: string; size?: string }) => (
+  <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-sky-400 ${size}`}>
+    <img key={name} className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
+      src={`/photos/${slug(name)}.jpg`} onError={e => { e.currentTarget.style.display = "none"; }} />
+  </span>
 );
 
 export default function App() {
   const [signedIn, setSignedIn] = useState(!!sessionStorage.getItem("token"));
   const [error, setError] = useState("");
   const [city, setCity] = useState("");
+  const [profile, setProfile] = useState<any>(null);
+  const [search, setSearch] = useState("");
   const [veg, setVeg] = useState(false);
   const [cuisine, setCuisine] = useState("All");
   const [top, setTop] = useState(false);
@@ -33,16 +36,20 @@ export default function App() {
   const run = (task: () => Promise<unknown>) => { setError(""); task().catch(e => setError(e.message)); };
 
   useEffect(() => {
-    if (signedIn) run(async () => { setCity((await call("/me")).city); setCart(await call("/cart")); });
+    if (signedIn) run(async () => { const me = await call("/me"); setProfile(me); setCity(me.city); setCart(await call("/cart")); });
   }, [signedIn]);
   useEffect(() => {
     if (city) run(async () => setList(await call(`/restaurants?veg_only=${veg}`)));
-  }, [city, veg]);
+  }, [city, veg, profile]);
 
   const changeCity = (next: string) => run(async () => {
     if (cart.items.length && !confirm("Changing city empties your cart. Continue?")) return;
     await call("/me/city", "PUT", { city: next });
-    setCity(next); setCart(EMPTY); setPreview(null); setMenu(null); setCuisine("All");
+    setCity(next); setProfile({ ...profile, city: next }); setCart(EMPTY); setPreview(null); setMenu(null); setCuisine("All");
+  });
+  const saveProfile = (patch: object) => run(async () => {
+    setProfile(await call("/me", "PUT", { ...profile, city, ...patch }));
+    setCart(await call("/cart")); setPreview(null); setCuisine("All");
   });
   const setQty = (dish_id: string, quantity: number) =>
     run(async () => { setCart(await call("/cart", "PUT", { dish_id, quantity })); setPreview(null); });
@@ -52,10 +59,8 @@ export default function App() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const signup = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "signup";
-    const profile = {
-      diet: f.get("diet"), city: f.get("city"), budget: Number(f.get("budget")),
-      allergens: String(f.get("allergens")).split(",").map(a => a.trim()).filter(Boolean),
-    };
+    // New accounts start open; diet, allergies, city and budget are set after login.
+    const profile = { diet: "nonveg", city: "Hyderabad", budget: 500, allergens: [] };
     run(async () => {
       const body = { email: f.get("email"), password: f.get("password"), ...(signup && { profile }) };
       sessionStorage.setItem("token", (await call(`/auth/${signup ? "signup" : "login"}`, "POST", body)).token);
@@ -71,17 +76,12 @@ export default function App() {
       <input className={field} name="email" type="email" placeholder="Email" aria-label="Email" required />
       <input className={field} name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" minLength={8} required />
       <button className={btn} value="login">Log in</button>
-      <p className="mt-2 font-semibold">New here? Tell us how you eat</p>
-      <select className={field} name="diet" aria-label="Diet">{Object.entries(DIETS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
-      <select className={field} name="city" aria-label="City">{CITIES.map(c => <option key={c}>{c}</option>)}</select>
-      <input className={field} name="allergens" placeholder="Allergens, e.g. peanut, dairy" aria-label="Allergens" />
-      <input className={field} name="budget" type="number" defaultValue={500} min={1} aria-label="Budget in rupees" />
       <button className={btn} value="signup">Sign up</button>
       {alert}
     </form>
   );
 
-  const shown = list.filter(r => (cuisine === "All" || r.cuisine === cuisine) && (!top || r.rating >= 4));
+  const shown = list.filter(r => r.name.toLowerCase().includes(search.toLowerCase()) && (cuisine === "All" || r.cuisine === cuisine) && (!top || r.rating >= 4));
   const chip = (on: boolean) => `rounded-full border px-4 py-1.5 ${on ? "border-brand bg-brand text-white" : "border-brand/25 bg-white"}`;
 
   return (
@@ -98,15 +98,16 @@ export default function App() {
           {alert}
           {menu ? <>
             <button className="justify-self-start text-brand underline" onClick={() => setMenu(null)}>Back to restaurants</button>
-            <Photo cuisine={menu.restaurant.cuisine} tall />
+            <Photo name={menu.restaurant.cuisine} size="h-64" />
             <h1 className="text-3xl font-extrabold">{menu.restaurant.name}</h1>
             <p>★ {menu.restaurant.rating} · open {menu.restaurant.open_hours}{!menu.restaurant.is_open && " · Closed now"}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {menu.dishes.filter((d: any) => !veg || d.veg_type === "veg").map((d: any) => (
-                <article key={d.id} className={`${card} flex items-end justify-between gap-3 p-4`}>
-                  <div>
+                <article key={d.id} className={`${card} flex items-center gap-3 p-3`}>
+                  <Photo name={d.name} size="h-24 w-24" />
+                  <div className="mr-auto">
                     <p className={`text-sm ${d.veg_type === "veg" ? "text-green-700" : "text-red-700"}`}>{d.veg_type === "veg" ? "● Veg" : d.veg_type === "egg" ? "● Contains egg" : "● Non-veg"}</p>
-                    <img className="mb-2 h-28 w-40 rounded-lg object-cover" alt="" src={`/photos/${d.name.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/ /g, "-")}.jpg`} onError={e => { e.currentTarget.style.display = "none"; }} /><img className="mb-2 h-28 w-40 rounded-lg object-cover" alt="" src={`/photos/${d.name.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/ /g, "-")}.jpg`} onError={e => { e.currentTarget.style.display = "none"; }} /><h3 className="font-bold">{d.name}</h3>
+                    <h3 className="font-bold">{d.name}</h3>
                     <p>₹{d.price}</p>
                     <p className="text-sm opacity-70">Spice {d.spice_level}/5{d.allergens.length > 0 && ` · ${d.allergens.join(", ")}`}</p>
                   </div>
@@ -116,22 +117,40 @@ export default function App() {
             </div>
           </> : <>
             <h1 className="text-4xl font-extrabold">What sounds good in {city}?</h1>
+            <input className={field} type="search" placeholder="Search restaurants" aria-label="Search restaurants" value={search} onChange={e => setSearch(e.target.value)} />
+            {profile && <fieldset className={`${card} flex flex-wrap items-center gap-3 p-3`}>
+              <legend className="sr-only">How you eat</legend>
+              <b className="w-full">How you eat <span className="font-normal opacity-70">(set this before ordering)</span></b>
+              <select className={field} aria-label="Diet" value={profile.diet} onChange={e => saveProfile({ diet: e.target.value })}>
+                {Object.entries(DIETS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+              </select>
+              <label>Budget ₹ <input key={profile.budget} className={`${field} w-28`} type="number" min={1} defaultValue={profile.budget}
+                onBlur={e => { const budget = Number(e.target.value); if (budget > 0 && budget !== profile.budget) saveProfile({ budget }); }} /></label>
+              <div className="flex w-full flex-wrap items-center gap-2">
+                <span>Allergic to:</span>
+                {ALLERGENS.map(a => { const on = profile.allergens.includes(a); return (
+                  <button key={a} className={chip(on)} aria-pressed={on}
+                    onClick={() => saveProfile({ allergens: on ? profile.allergens.filter((x: string) => x !== a) : [...profile.allergens, a] })}>{a.replace("_", " ")}</button>
+                ); })}
+              </div>
+            </fieldset>}
             <div className="flex flex-wrap gap-2">
               {["All", ...new Set<string>(list.map(r => r.cuisine))].map(c => <button key={c} className={chip(cuisine === c)} aria-pressed={cuisine === c} onClick={() => setCuisine(c)}>{c}</button>)}
               <button className={chip(top)} aria-pressed={top} onClick={() => setTop(!top)}>Rated 4 and up</button>
             </div>
             {!shown.length && <p>Nothing matches. Try another cuisine or turn off a filter.</p>}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {shown.map(r => (
-                <button key={r.id} className={`${card} p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
+              {shown.map((r, i) => (
+                <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
                   onClick={() => run(async () => { setMenu(await call(`/restaurants/${r.id}/menu`)); scrollTo(0, 0); })}>
-                  <Photo cuisine={r.cuisine} />
-                  <span className="mt-2 flex justify-between gap-2 font-bold">{r.name}<span className="text-brand">★ {r.rating}</span></span>
-                  <span className="text-sm opacity-70">{"₹".repeat(r.price_band)}{!r.is_open && " · Closed now"}</span>
+                  <Photo name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"} />
+                  <span className="mt-2 flex justify-between gap-2 font-bold">{r.name}<span className="h-fit rounded-md bg-amber-300 px-2 text-sm">★ {r.rating}</span></span>
+                  <span className="text-sm opacity-70">{r.cuisine} · {"₹".repeat(r.price_band)}{!r.is_open && " · Closed now"}</span>
                 </button>
               ))}
             </div>
           </>}
+          <a className="text-sm underline opacity-70" href="/photos/credits.html" target="_blank">Photos are illustrations. Credits</a>
         </section>
         <aside id="cart" className={`${card} grid gap-3 self-start p-4 lg:sticky lg:top-20`}>
           <h2 className="text-2xl font-bold">Your cart</h2>
@@ -168,5 +187,3 @@ export default function App() {
     </>
   );
 }
-
-

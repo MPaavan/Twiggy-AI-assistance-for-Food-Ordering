@@ -61,3 +61,10 @@ def test_city_change_empties_cart(api):
     assert api.put("/api/me/city", json={"city": "Delhi"}, headers=a).json()["city"] == "Delhi"
     assert api.get("/api/cart", headers=a).json()["items"] == []
     assert put(api, a, "ok") == 400
+
+def test_new_allergy_empties_conflicting_cart(api):
+    a = login(api)
+    put(api, a, "ok")
+    profile = {"diet": "jain", "allergens": [], "city": "Pune", "budget": 900}
+    assert api.put("/api/me", json=profile, headers=a).json()["diet"] == "jain"
+    assert api.get("/api/cart", headers=a).json()["items"] == []
