@@ -1,6 +1,7 @@
 """All business rules live here so REST and MCP share them."""
 import math, secrets, time
 from sqlalchemy import delete, select, update
+from app.core.config import settings
 from app.models import CartItem, Dish, Order, Restaurant
 from app.safety import is_allowed
 
@@ -23,20 +24,42 @@ def restaurant_for(s, user, rid):
 def public(r):  # description is untrusted and deliberately left out
     return {k: getattr(r, k) for k in ("id", "name", "cuisine", "rating", "price_band", "is_open", "open_hours")}
 
-def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rating=0, dish=""):
+def wanted(d, text, loose):
+    """Understands 'non veg', 'chicken or crab', and lists like 'chicken crab fish'."""
+    text = text.lower()
+    for phrase in ("non-veg", "non veg", "nonveg"):
+        if phrase in text:
+            if d.veg_type != "nonveg":
+                return False
+            text = text.replace(phrase, " ")
+    skip = {"any", "anything", "like", "item", "items", "dish", "dishes", "food", "and"}
+    groups = [[w for w in g.split() if w not in skip] for g in text.replace(",", " or ").replace("/", " or ").split(" or ")]
+    groups = [g for g in groups if g]
+    match = any if loose else all
+    return not groups or any(match(w in d.name.lower() for w in g) for g in groups)
+
+def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rating=0, dish="", max_eta=None, loose=False):
     query = select(Restaurant).where(Restaurant.city == user.profile["city"], Restaurant.rating >= min_rating)
     if cuisine:
         query = query.where(Restaurant.cuisine.ilike(cuisine))
     if q:
         query = query.where(Restaurant.name.icontains(q, autoescape=True))
-    found = []
+    found, used = [], {}
     for r in s.scalars(query.order_by(Restaurant.is_open.desc(), Restaurant.rating.desc())):
         dishes = s.scalars(select(Dish).where(Dish.restaurant_id == r.id))
         fits = [d for d in dishes if allowed(user, d) and (not veg_only or d.veg_type == "veg")
-                and (max_price is None or d.price <= max_price) and dish.lower() in d.name.lower()]
-        if fits:
+                and (max_price is None or d.price <= max_price) and wanted(d, dish, loose)]
+        eta = min((d.prep_minutes for d in fits), default=0) + travel(user, r)
+        if fits and (max_eta is None or eta <= max_eta):
             names = sorted({d.name for d in fits})  # cover: a dish they serve, varied by restaurant
-            found.append(public(r) | {"cover": names[sum(map(ord, r.id)) % len(names)]})
+            start = sum(map(ord, r.id)) % len(names)
+            cover = min(names[start:] + names[:start], key=lambda n: used.get(n.split(" (")[0], 0))  # least repeated
+            used[cover.split(" (")[0]] = used.get(cover.split(" (")[0], 0) + 1
+            best = sorted(fits, key=lambda d: (-d.rating, d.price))[:3] if dish or max_price else []
+            found.append(public(r) | {"cover": cover, "eta_minutes": eta,
+                                      "matches": [{"id": d.id, "name": d.name, "price": d.price} for d in best]})
+    if not found and dish and not loose:
+        return search(s, user, q, cuisine, veg_only, max_price, min_rating, dish, max_eta, loose=True)
     return found
 
 def menu(s, user, rid):
@@ -79,6 +102,10 @@ def set_item(s, user, dish_id, quantity):
     s.flush()
     return view_cart(s, user)
 
+def travel(user, r):
+    lat, lng = CITIES[user.profile["city"]]
+    return math.ceil(3 * 111 * math.hypot(r.lat - lat, (r.lng - lng) * math.cos(math.radians(lat))))
+
 def summarise(s, user):
     lines = rows(s, user)
     if not lines:
@@ -88,11 +115,9 @@ def summarise(s, user):
         raise Rejected("Restaurant is closed")
     if not all(allowed(user, d) for _, d in lines):
         raise Rejected("Cart conflicts with your diet or allergens")
-    lat, lng = CITIES[user.profile["city"]]
-    km = 111 * math.hypot(r.lat - lat, (r.lng - lng) * math.cos(math.radians(lat)))
     cart = view_cart(s, user)
     return cart | {"restaurant": r.name, "total": cart["subtotal"],
-                   "eta_minutes": max(d.prep_minutes for _, d in lines) + math.ceil(km * 3),
+                   "eta_minutes": max(d.prep_minutes for _, d in lines) + travel(user, r),
                    "over_budget": cart["subtotal"] > user.profile["budget"],
                    "needs_high_value_confirmation": cart["subtotal"] > HIGH_VALUE}
 
@@ -127,15 +152,22 @@ def track(s, user, order_id):
     o = own(s, user, order_id)
     if not o.placed_at:
         raise Rejected("Order not found")
-    minutes, eta = (time.time() - o.placed_at) / 60, o.summary["eta_minutes"]
+    minutes, eta = (time.time() - o.placed_at) / 60 * settings.order_speed, o.summary["eta_minutes"]
     status = ("CANCELLED" if o.cancelled else "DELIVERED" if minutes >= eta else
               "OUT_FOR_DELIVERY" if minutes >= eta * 0.6 else "PREPARING" if minutes >= 4 else
               "ACCEPTED" if minutes >= 2 else "PLACED")
     return {"order_id": o.id, "status": status, **o.summary}
 
-def cancel(s, user, order_id):
+def history(s, user):
+    found = s.scalars(select(Order).where(Order.user_id == user.id, Order.placed_at.is_not(None))
+                      .order_by(Order.placed_at.desc()).limit(30))
+    return [track(s, user, o.id) for o in found]
+
+def cancel(s, user, order_id, reason=""):
     if track(s, user, order_id)["status"] not in ("PLACED", "ACCEPTED"):
         raise Rejected("This order can no longer be cancelled")
-    own(s, user, order_id).cancelled = True
+    order = own(s, user, order_id)
+    order.cancelled = True
+    order.summary = order.summary | {"cancel_reason": reason.strip()[:200]}
     s.flush()
     return track(s, user, order_id)

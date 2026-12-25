@@ -68,3 +68,16 @@ def test_new_allergy_empties_conflicting_cart(api):
     profile = {"diet": "jain", "allergens": [], "city": "Pune", "budget": 900}
     assert api.put("/api/me", json=profile, headers=a).json()["diet"] == "jain"
     assert api.get("/api/cart", headers=a).json()["items"] == []
+
+def test_eval_token_without_budget(api):
+    profile = {"diet": "veg", "allergens": ["dairy"], "city": "Pune"}
+    assert api.post("/api/eval/token", json={"profile": profile}).status_code == 200
+
+def test_cancel_reason_stays_in_history(api):
+    a = login(api)
+    put(api, a, "ok")
+    cid = api.post("/api/orders/preview", headers=a).json()["confirmation_id"]
+    api.post("/api/orders", json={"confirmation_id": cid}, headers=a)
+    api.post(f"/api/orders/{cid}/cancel", json={"reason": "Ordered by mistake"}, headers=a)
+    first = api.get("/api/orders", headers=a).json()[0]
+    assert first["status"] == "CANCELLED" and first["cancel_reason"] == "Ordered by mistake"

@@ -15,6 +15,7 @@ from app.services import commerce as c
 
 class Restaurant(BaseModel):
     id: str; name: str; cuisine: str; rating: float; price_band: int; is_open: bool; open_hours: str
+    eta_minutes: int = 0; matches: list[dict] = []
 class Dish(BaseModel):
     id: str; name: str; price: int; veg_type: str; allergens: list[str]; spice_level: int
 class Menu(BaseModel):
@@ -28,7 +29,7 @@ class Summary(Cart):
 class Preview(Summary):
     confirmation_id: str
 class Order(Summary):
-    order_id: str; status: str
+    order_id: str; status: str; cancel_reason: str = ""
 
 def user_for(s, headers):
     scheme, _, token = (headers or {}).get("authorization", "").partition(" ")
@@ -53,10 +54,10 @@ server = MCPServer("Twiggy Genie", instructions=(
 
 @server.tool()
 def search_restaurants(ctx: Context, dish: str = "", name: str = "", cuisine: str | None = None,
-                       veg_only: bool = False, max_price: int | None = None, min_rating: float = 0) -> list[Restaurant]:
-    """Restaurants in the user's city with food safe for them. dish filters by dish name, max_price is per dish in rupees."""
+                       veg_only: bool = False, max_price: int | None = None, min_rating: float = 0, max_eta: int | None = None) -> list[Restaurant]:
+    """Restaurants in the user's city with food safe for them. dish filters by dish name, max_price is per dish in rupees, max_eta in minutes. matches lists dish ids you can add directly."""
     with signed_in(ctx) as (s, u):
-        return c.search(s, u, name, cuisine, veg_only, max_price, min_rating, dish)
+        return c.search(s, u, name, cuisine, veg_only, max_price, min_rating, dish, max_eta)
 
 @server.tool()
 def get_menu(ctx: Context, restaurant_id: str) -> Menu:
@@ -99,10 +100,10 @@ def track_order(ctx: Context, order_id: str) -> Order:
         return c.track(s, u, order_id)
 
 @server.tool()
-def cancel_order(ctx: Context, order_id: str) -> Order:
+def cancel_order(ctx: Context, order_id: str, reason: str = "") -> Order:
     """Cancel an order that is still PLACED or ACCEPTED."""
     with signed_in(ctx) as (s, u):
-        return c.cancel(s, u, order_id)
+        return c.cancel(s, u, order_id, reason)
 
 class Endpoint:
     """Rejects requests without a valid token, then hands over to the MCP app."""

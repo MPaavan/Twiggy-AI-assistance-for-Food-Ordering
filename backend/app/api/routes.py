@@ -21,7 +21,16 @@ class Profile(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"]
     allergens: list[str] = Field(max_length=10)
     city: Literal["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai", "Delhi"]
-    budget: int = Field(gt=0, le=100000)
+    budget: int = Field(500, gt=0, le=100000)
+    address: str = Field("", max_length=200)
+
+    @field_validator("city", mode="before")
+    @classmethod
+    def common_name(cls, v):
+        names = {"bangalore": "Bengaluru", "bengaluru": "Bengaluru", "bombay": "Mumbai", "madras": "Chennai",
+                 "new delhi": "Delhi", "delhi": "Delhi", "mumbai": "Mumbai", "chennai": "Chennai",
+                 "pune": "Pune", "hyderabad": "Hyderabad"}
+        return names.get(str(v).strip().lower(), v)
 
     @field_validator("allergens")
     @classmethod
@@ -37,6 +46,9 @@ class Login(BaseModel):
 
 class Signup(Login):
     profile: Profile
+
+class Cancel(BaseModel):
+    reason: str = Field("", max_length=200)
 
 class Item(BaseModel):
     dish_id: str
@@ -90,8 +102,8 @@ def login(body: Login, s=DB):
 
 @router.get("/restaurants")
 def restaurants(q: str = "", cuisine: str | None = None, veg_only: bool = False, max_price: int | None = None,
-                min_rating: float = 0, u=Depends(current), s=DB):
-    return c.search(s, u, q, cuisine, veg_only, max_price, min_rating)
+                min_rating: float = 0, max_eta: int | None = None, u=Depends(current), s=DB):
+    return c.search(s, u, q, cuisine, veg_only, max_price, min_rating, max_eta=max_eta)
 
 @router.get("/restaurants/{rid}/menu")
 def menu(rid: str, u=Depends(current), s=DB):
@@ -113,13 +125,17 @@ def preview(u=Depends(current), s=DB):
 def place(body: Place, u=Depends(current), s=DB):
     return c.place(s, u, body.confirmation_id, body.confirm_high_value)
 
+@router.get("/orders")
+def my_orders(u=Depends(current), s=DB):
+    return c.history(s, u)
+
 @router.get("/orders/{oid}")
 def track(oid: str, u=Depends(current), s=DB):
     return c.track(s, u, oid)
 
 @router.post("/orders/{oid}/cancel")
-def cancel(oid: str, u=Depends(current), s=DB):
-    return c.cancel(s, u, oid)
+def cancel(oid: str, body: Cancel | None = None, u=Depends(current), s=DB):
+    return c.cancel(s, u, oid, body.reason if body else "")
 
 class City(BaseModel):
     city: Literal["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai", "Delhi"]

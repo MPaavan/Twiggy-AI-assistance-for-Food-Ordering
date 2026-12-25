@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { call } from "./services/api";
+import Genie from "./Genie";
+import { NONE, Filters, DishCard, Orders, group } from "./Parts";
 
 const CITIES = ["Hyderabad", "Bengaluru", "Pune", "Chennai", "Mumbai", "Delhi"];
 const DIETS = { veg: "Veg: no meat, fish or egg", jain: "Jain: Jain-friendly veg dishes only", eggetarian: "Eggetarian: veg and egg", nonveg: "Non-veg: everything" };
@@ -19,19 +21,20 @@ const Photo = ({ name, size = "h-44" }: { name: string; size?: string }) => (
 );
 
 export default function App() {
+  const [tab, setTab] = useState("Restaurants");
   const [signedIn, setSignedIn] = useState(!!sessionStorage.getItem("token"));
   const [error, setError] = useState("");
   const [city, setCity] = useState("");
   const [profile, setProfile] = useState<any>(null);
   const [search, setSearch] = useState("");
   const [veg, setVeg] = useState(false);
-  const [cuisine, setCuisine] = useState("All");
-  const [top, setTop] = useState(false);
+  const [filters, setFilters] = useState(NONE);
+  const [showFilters, setShowFilters] = useState(false);
+  const [hits, setHits] = useState<any[]>([]);
   const [list, setList] = useState<any[]>([]);
   const [menu, setMenu] = useState<any>(null);
   const [cart, setCart] = useState(EMPTY);
   const [preview, setPreview] = useState<any>(null);
-  const [order, setOrder] = useState<any>(null);
 
   const run = (task: () => Promise<unknown>) => { setError(""); task().catch(e => setError(e.message)); };
 
@@ -42,14 +45,20 @@ export default function App() {
     if (city) run(async () => setList(await call(`/restaurants?veg_only=${veg}`)));
   }, [city, veg, profile]);
 
+  useEffect(() => {
+    if (!search.trim() || !city) return setHits([]);
+    const timer = setTimeout(() => run(async () => setHits(await call(`/restaurants?dish=${encodeURIComponent(search.trim())}&veg_only=${veg}`))), 300);
+    return () => clearTimeout(timer);
+  }, [search, city, veg, profile]);
+
   const changeCity = (next: string) => run(async () => {
     if (cart.items.length && !confirm("Changing city empties your cart. Continue?")) return;
     await call("/me/city", "PUT", { city: next });
-    setCity(next); setProfile({ ...profile, city: next }); setCart(EMPTY); setPreview(null); setMenu(null); setCuisine("All");
+    setCity(next); setProfile({ ...profile, city: next }); setCart(EMPTY); setPreview(null); setMenu(null); setFilters(NONE);
   });
   const saveProfile = (patch: object) => run(async () => {
     setProfile(await call("/me", "PUT", { ...profile, city, ...patch }));
-    setCart(await call("/cart")); setPreview(null); setCuisine("All");
+    setCart(await call("/cart")); setPreview(null); setFilters(NONE);
   });
   const setQty = (dish_id: string, quantity: number) =>
     run(async () => { setCart(await call("/cart", "PUT", { dish_id, quantity })); setPreview(null); });
@@ -81,20 +90,32 @@ export default function App() {
     </form>
   );
 
-  const shown = list.filter(r => r.name.toLowerCase().includes(search.toLowerCase()) && (cuisine === "All" || r.cuisine === cuisine) && (!top || r.rating >= 4));
+  const term = search.trim().toLowerCase();
+  const order_by: Record<string, (a: any, b: any) => number> = {
+    "Rating: high to low": (a, b) => b.rating - a.rating, "Cost: low to high": (a, b) => a.price_band - b.price_band,
+    "Cost: high to low": (a, b) => b.price_band - a.price_band, "Delivery time": (a, b) => a.eta_minutes - b.eta_minutes,
+  };
+  const shown = list
+    .map(r => ({ ...r, matches: hits.find(h => h.id === r.id)?.matches ?? [] }))
+    .filter(r => (!term || r.matches.length || `${r.name} ${r.cuisine}`.toLowerCase().includes(term))
+      && (!filters.cuisines.length || filters.cuisines.includes(r.cuisine)) && r.rating >= filters.rating && (!filters.cost || r.price_band <= filters.cost))
+    .sort(order_by[filters.sort] ?? (() => 0));
   const chip = (on: boolean) => `rounded-full border px-4 py-1.5 ${on ? "border-brand bg-brand text-white" : "border-brand/25 bg-white"}`;
 
   return (
     <>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-4 border-b border-brand/10 bg-white px-4 py-3">
-        <button className="mr-auto text-2xl font-extrabold text-brand" onClick={() => setMenu(null)}>Twiggy Genie</button>
-        <label>Deliver in <select className={field} value={city} onChange={e => changeCity(e.target.value)}>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>
-        <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-brand" checked={veg} onChange={e => setVeg(e.target.checked)} /> Veg only</label>
-        <a href="#cart" className="lg:hidden">Cart ({cart.items.length})</a>
+        <button className="text-2xl font-extrabold text-brand" onClick={() => { setTab("Restaurants"); setMenu(null); }}>Twiggy Genie</button>
+        <nav className="mr-auto flex gap-1">{["Restaurants", "Cart", "Orders"].map(t => (
+          <button key={t} className={`rounded-full px-4 py-1.5 font-semibold ${tab === t ? "bg-brand text-white" : ""}`} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>
+            {t}{t === "Cart" && cart.items.length > 0 && ` (${cart.items.reduce((n, i) => n + i.quantity, 0)})`}
+          </button>))}</nav>
+        <label className="flex items-center gap-1 rounded-full border border-brand/25 bg-mist px-3 py-1">📍<select className="bg-transparent font-semibold outline-none" aria-label="Delivery location" value={city} onChange={e => changeCity(e.target.value)}>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>
         <button className="underline" onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
       </header>
-      <main className="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[1fr_20rem]">
-        <section className="grid content-start gap-4">
+      <main className="mx-auto grid max-w-5xl gap-6 p-4">
+        {tab === "Orders" && <section className="grid gap-4"><Orders /></section>}
+        <section className={tab === "Restaurants" ? "grid content-start gap-4" : "hidden"}>
           {alert}
           {menu ? <>
             <button className="justify-self-start text-brand underline" onClick={() => setMenu(null)}>Back to restaurants</button>
@@ -102,23 +123,17 @@ export default function App() {
             <h1 className="text-3xl font-extrabold">{menu.restaurant.name}</h1>
             <p>★ {menu.restaurant.rating} · open {menu.restaurant.open_hours}{!menu.restaurant.is_open && " · Closed now"}</p>
             <div className="grid gap-3 md:grid-cols-2">
-              {menu.dishes.filter((d: any) => !veg || d.veg_type === "veg").map((d: any) => (
-                <article key={d.id} className={`${card} flex items-center gap-3 p-3`}>
-                  <Photo name={d.name} size="h-24 w-24" />
-                  <div className="mr-auto">
-                    <p className={`text-sm ${d.veg_type === "veg" ? "text-green-700" : "text-red-700"}`}>{d.veg_type === "veg" ? "● Veg" : d.veg_type === "egg" ? "● Contains egg" : "● Non-veg"}</p>
-                    <h3 className="font-bold">{d.name}</h3>
-                    <p>₹{d.price}</p>
-                    <p className="text-sm opacity-70">Spice {d.spice_level}/5{d.allergens.length > 0 && ` · ${d.allergens.join(", ")}`}</p>
-                  </div>
-                  <button className={btn} disabled={!menu.restaurant.is_open} onClick={() => setQty(d.id, qty(d.id) + 1)}>{qty(d.id) ? `Add (${qty(d.id)})` : "Add"}</button>
-                </article>
+              {group(menu.dishes.filter((d: any) => !veg || d.veg_type === "veg")).map(([name, items]) => (
+                <DishCard key={name} name={name} items={items} closed={!menu.restaurant.is_open} photo={<Photo name={name} size="h-24 w-24" />}
+                  add={(id: string) => setQty(id, qty(id) + 1)} />
               ))}
             </div>
           </> : <>
             <h1 className="text-4xl font-extrabold">What sounds good in {city}?</h1>
-            <input className={field} type="search" placeholder="Search restaurants" aria-label="Search restaurants" value={search} onChange={e => setSearch(e.target.value)} />
-            {profile && <fieldset className={`${card} flex flex-wrap items-center gap-3 p-3`}>
+            <input className={field} type="search" placeholder="Search for a dish, restaurant or cuisine" aria-label="Search" value={search} onChange={e => setSearch(e.target.value)} />
+            <button className={`${chip(false)} justify-self-start`} onClick={() => setShowFilters(true)}>⚙ Filters</button>
+            {showFilters && <Filters filters={filters} apply={setFilters} close={() => setShowFilters(false)} cuisines={[...new Set<string>(list.map(r => r.cuisine))]}
+              eat={<><label className="mb-3 flex gap-2"><input type="checkbox" checked={veg} onChange={e => setVeg(e.target.checked)} /> Show veg only</label>profile && <fieldset className={`flex flex-wrap items-center gap-3 p-3`}>
               <legend className="sr-only">How you eat</legend>
               <b className="w-full">How you eat <span className="font-normal opacity-70">(set this before ordering)</span></b>
               <select className={field} aria-label="Diet" value={profile.diet} onChange={e => saveProfile({ diet: e.target.value })}>
@@ -126,6 +141,8 @@ export default function App() {
               </select>
               <label>Budget ₹ <input key={profile.budget} className={`${field} w-28`} type="number" min={1} defaultValue={profile.budget}
                 onBlur={e => { const budget = Number(e.target.value); if (budget > 0 && budget !== profile.budget) saveProfile({ budget }); }} /></label>
+              <input key={profile.address} className={`${field} w-full`} placeholder="Delivery address" aria-label="Delivery address" maxLength={200} defaultValue={profile.address ?? ""}
+                onBlur={e => { if (e.target.value !== (profile.address ?? "")) saveProfile({ address: e.target.value }); }} />
               <div className="flex w-full flex-wrap items-center gap-2">
                 <span>Allergic to:</span>
                 {ALLERGENS.map(a => { const on = profile.allergens.includes(a); return (
@@ -133,26 +150,23 @@ export default function App() {
                     onClick={() => saveProfile({ allergens: on ? profile.allergens.filter((x: string) => x !== a) : [...profile.allergens, a] })}>{a.replace("_", " ")}</button>
                 ); })}
               </div>
-            </fieldset>}
-            <div className="flex flex-wrap gap-2">
-              {["All", ...new Set<string>(list.map(r => r.cuisine))].map(c => <button key={c} className={chip(cuisine === c)} aria-pressed={cuisine === c} onClick={() => setCuisine(c)}>{c}</button>)}
-              <button className={chip(top)} aria-pressed={top} onClick={() => setTop(!top)}>Rated 4 and up</button>
-            </div>
+            </fieldset></>} />}
             {!shown.length && <p>Nothing matches. Try another cuisine or turn off a filter.</p>}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((r, i) => (
-                <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
+                <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} flex flex-col p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
                   onClick={() => run(async () => { setMenu(await call(`/restaurants/${r.id}/menu`)); scrollTo(0, 0); })}>
                   <Photo name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"} />
                   <span className="mt-2 flex justify-between gap-2 font-bold">{r.name}<span className="h-fit rounded-md bg-amber-300 px-2 text-sm">★ {r.rating}</span></span>
-                  <span className="text-sm opacity-70">{r.cuisine} · {"₹".repeat(r.price_band)}{!r.is_open && " · Closed now"}</span>
+                  {r.matches.length > 0 && <span className="block text-sm text-brand">{r.matches[0].name} · ₹{r.matches[0].price}</span>}
+                  <span className="text-sm opacity-70">{r.eta_minutes} min · {r.cuisine} · {"₹".repeat(r.price_band)}{!r.is_open && " · Closed now"}</span>
                 </button>
               ))}
             </div>
           </>}
           <a className="text-sm underline opacity-70" href="/photos/credits.html" target="_blank">Photos are illustrations. Credits</a>
         </section>
-        <aside id="cart" className={`${card} grid gap-3 self-start p-4 lg:sticky lg:top-20`}>
+        <aside className={tab === "Cart" ? `${card} grid gap-3 p-4` : "hidden"}>
           <h2 className="text-2xl font-bold">Your cart</h2>
           {!cart.items.length && <p className="opacity-70">Your cart is empty.</p>}
           {cart.items.map(i => (
@@ -173,17 +187,18 @@ export default function App() {
             {preview.needs_high_value_confirmation && <label><input type="checkbox" id="high" /> I confirm an order above ₹2,000</label>}
             <button className={btn} onClick={() => run(async () => {
               const confirm_high_value = (document.getElementById("high") as HTMLInputElement | null)?.checked ?? false;
-              setOrder(await call("/orders", "POST", { confirmation_id: preview.confirmation_id, confirm_high_value }));
-              setPreview(null); setCart(EMPTY);
+              await (call("/orders", "POST", { confirmation_id: preview.confirmation_id, confirm_high_value }));
+              setPreview(null); setCart(EMPTY); setTab("Orders");
             })}>Confirm order</button>
           </>}
-          {order && <div className="grid gap-2 rounded-lg bg-mist p-3" role="status">
-            <b>Order {order.status.replaceAll("_", " ").toLowerCase()}</b>
-            <button className="underline" onClick={() => run(async () => setOrder(await call(`/orders/${order.order_id}`)))}>Refresh status</button>
-            <button className="underline" onClick={() => run(async () => setOrder(await call(`/orders/${order.order_id}/cancel`, "POST")))}>Cancel order</button>
-          </div>}
         </aside>
       </main>
+      <Genie
+        onChange={changed => run(async () => {
+          if (changed) { const me = await call("/me"); setProfile(me); setCity(me.city); setMenu(null); }
+          setCart(await call("/cart")); setPreview(null);
+        })}
+        onView={v => { setTab("Restaurants"); setMenu(null); setSearch(v.search ?? ""); setVeg(!!v.veg_only); setFilters({ ...NONE, cuisines: v.cuisine ? [v.cuisine] : [], rating: v.top_rated ? 4 : 0 }); }} />
     </>
   );
 }
