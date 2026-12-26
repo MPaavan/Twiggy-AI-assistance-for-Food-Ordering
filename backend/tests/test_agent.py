@@ -112,3 +112,9 @@ def test_yes_wording():
         assert agent.YES.match(text), text
     for text in ["yes but make it two", "no", "don't place it", "what is on the menu"]:
         assert not agent.YES.match(text), text
+
+def test_yes_in_indian_languages():
+    for text in ["हाँ", "అవును", "ஆமா", "ಹೌದು", "avunu", "aama"]:
+        assert agent.YES.match(text), text
+    for text in ["వద్దు", "வேண்டாம்", "ಬೇಡ", "नहीं", "సరే కానీ వద్దు"]:
+        assert not agent.YES.match(text), text

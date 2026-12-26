@@ -8,6 +8,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
   const [log, setLog] = useState<{ role: string; content: string }[]>([]);
   const [steps, setSteps] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [lang, setLang] = useState("en-IN");
   const state = useRef<{ pending: unknown; memory: string[] }>({ pending: null, memory: [] });
 
   const seen = useRef<Record<string, string>>({});
@@ -45,12 +46,13 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
         for (const line of lines.filter(Boolean)) {
           const event = JSON.parse(line);
           if (event.view) onView(event.view);
+          else if (event.sync) onChange(true);
           else if (event.tool) setSteps(s => [...s, event.tool]);
           else {
             changed = !!event.changed;
             state.current = { pending: event.pending, memory: event.memory };
             setLog([...messages, { role: "assistant", content: event.reply }]);
-            if (spoken) speechSynthesis.speak(new SpeechSynthesisUtterance(event.reply));
+            if (spoken) { const speech = new SpeechSynthesisUtterance(event.reply); speech.lang = lang; speechSynthesis.speak(speech); }
           }
         }
       }
@@ -64,7 +66,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
     const Recognition = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
     if (!Recognition) return setText("Voice input needs Chrome or Edge");
     const mic = new Recognition();
-    mic.lang = "en-IN";
+    mic.lang = lang;
     mic.onstart = () => setText("Listening… speak now");
     mic.onerror = (e: any) => setText(`Mic error: ${e.error}`);
     mic.onend = () => setText(t => (t.startsWith("Listening") ? "" : t));
@@ -84,6 +86,9 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
         {busy && <p className="animate-pulse opacity-60">Genie is working…</p>}
       </div>
       <form className="flex gap-2 p-3" onSubmit={e => { e.preventDefault(); send(text); }}>
+        <select aria-label="Voice language" className="w-14 text-sm" value={lang} onChange={e => setLang(e.target.value)}>
+          {[["en-IN", "EN"], ["hi-IN", "हि"], ["te-IN", "తె"], ["ta-IN", "த"], ["kn-IN", "ಕ"]].map(([code, short]) => <option key={code} value={code}>{short}</option>)}
+        </select>
         <button type="button" aria-label="Speak your order" onClick={listen}>🎤</button>
         <input className="min-w-0 flex-1 rounded-lg border border-brand/25 px-3 py-2" value={text} onChange={e => setText(e.target.value)} aria-label="Message Genie" placeholder="What would you like?" />
         <button className="rounded-lg bg-brand px-3 text-white disabled:opacity-40" disabled={busy}>Send</button>

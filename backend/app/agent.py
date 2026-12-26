@@ -16,11 +16,15 @@ class YES:
     """A short, clear go-ahead. Anything with a change or a refusal in it does not count."""
     @staticmethod
     def match(text):
-        text = text.lower().strip()
-        return (len(text) <= 60 and re.match(r"(yes|yeah|yep|ok|okay|sure|confirm|proceed|place|go ahead|haan|ha |order kar)", text + " ")
-                and not re.search(r"\b(no|not|don'?t|but|change|add|remove|instead|cancel|wait|nahi|mat)\b", text))
+        text = text.lower().strip(" .!।")
+        go = r"(yes|yeah|yep|ok|okay|sure|confirm|proceed|place|go ahead|haan|ha |order kar|avunu|sare |aama|sari |haudu)"
+        local = ("हाँ", "हां", "అవును", "సరే", "ஆமா", "ஆம்", "சரி", "ಹೌದು", "ಸರಿ")
+        refused = ("नहीं", "मत ", "వద్దు", "కాదు", "వద్ద", "வேண்டாம்", "இல்லை", "ಬೇಡ", "ಇಲ್ಲ")
+        return bool(len(text) <= 60 and (re.match(go, text + " ") or text.startswith(local))
+                    and not any(w in text for w in refused)
+                    and not re.search(r"\b(no|not|don'?t|but|change|add|remove|instead|cancel|wait|nahi|mat|vaddu|venda|beda)\b", text))
 NOTHING = re.compile(r"(\bno\b[^.?!]{0,60}(available|options?|dishes|items|found))|couldn.?t find|not available|don.?t have any", re.I)
-PROMPT = """You are Genie, a food ordering helper. Reply in English unless the user writes Hindi or Hinglish; if they ask for a language, keep using it. Be brief, plain text.
+PROMPT = """You are Genie, a food ordering helper. Reply in the language and script of the user's last message (English, Hindi, Telugu, Tamil, Kannada or a mix); if they ask for a language, keep using it. Pass dish names to tools in English. Be brief, plain text.
 User: diet {diet}, allergies {allergens}, city {city}, usual budget ₹{budget}. Local time {time}; let it guide vague suggestions.
 Use tools; never invent dishes, prices or ids.
 search_restaurants covers only {city}. If the user names another city, call change_preferences with that city; never say what another city has before searching it.
@@ -29,6 +33,7 @@ If diet or allergies hide what was asked, say so plainly. Use search_restaurants
 If the request is unclear (which dish, how many, which of several), ask ONE short question instead of guessing.
 add_to_cart with mode='set' changes a quantity; 0 removes. Ask before emptying a cart to switch restaurants.
 Mention it when the total is over budget. When the user is ready, call preview_order, summarise it and ask them to reply yes.
+For several items, add every one with add_to_cart before replying. A cart holds one restaurant: find one that serves them all, else say which item is missing.
 You cannot place orders.
 To change diet, allergies, city, budget or delivery address call change_preferences. City, budget and address apply at once; diet and allergies need the user's yes.
 Bangalore means Bengaluru. Never say nothing is available unless you searched in this turn and it was empty. No tables; list at most 5 dishes, one short line each.
@@ -130,7 +135,7 @@ async def run(app, authorization, profile, chat):
             pending = None  # any new request voids the old preview
             used = {"prompt_tokens": 0, "completion_tokens": 0}
             found, changed, corrected = [], False, False
-            for _ in range(6):
+            for _ in range(12):
                 answer = await llm(messages, tools)
                 for key in used:
                     used[key] += answer.get("usage", {}).get(key, 0)
@@ -173,6 +178,7 @@ async def run(app, authorization, profile, chat):
                             if set(changes) <= {"city", "budget", "address"} and not empties_cart:
                                 (await http.put("http://genie/api/me", json=merged)).raise_for_status()
                                 profile, changed = merged, True
+                                yield {"sync": True}
                                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": "Applied. Continue with the request."})
                                 continue
                             pending = Pending(changes=changes)
@@ -181,7 +187,11 @@ async def run(app, authorization, profile, chat):
                         result = await mcp.call_tool(name, args)
                         data = result.structured_content
                         content = result.content[0].text if result.is_error else compact(data, memory)
+                        if name == "add_to_cart" and not result.is_error:
+                            yield {"sync": True}
                         if name == "search_restaurants" and not result.is_error:
+                            if data["result"]:
+                                yield {"view": {"ids": [r["id"] for r in data["result"]]}}
                             found += [f'{d["name"]}, ₹{d["price"]} at {r["name"]}' for r in data["result"] if r["is_open"] for d in r["matches"][:1]]
                             if not found and data["result"]:
                                 found = [r["name"] for r in data["result"] if r["is_open"]]

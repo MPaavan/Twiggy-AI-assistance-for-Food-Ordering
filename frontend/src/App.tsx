@@ -13,14 +13,19 @@ const EMPTY = { items: [] as any[], subtotal: 0 };
 
 // Photos come from scripts/photos.py; the coloured box shows if one is missing.
 const slug = (s: string) => s.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const Photo = ({ name, size = "h-44" }: { name: string; size?: string }) => (
+const Photo = ({ name, size = "h-44", first }: { name: string; size?: string; first?: string }) => (
   <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-sky-400 ${size}`}>
-    <img key={name} className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
-      src={`/photos/${slug(name)}.jpg`} onError={e => { e.currentTarget.style.display = "none"; }} />
+    <img key={first ?? name} className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
+      src={`/photos/${first ?? slug(name)}.jpg`} onError={e => {
+        const img = e.currentTarget;
+        if (first && !img.dataset.tried) { img.dataset.tried = "1"; img.src = `/photos/${slug(name)}.jpg`; }
+        else img.style.display = "none";
+      }} />
   </span>
 );
 
 export default function App() {
+  const [picks, setPicks] = useState<string[] | null>(null);
   const [tab, setTab] = useState("Restaurants");
   const [signedIn, setSignedIn] = useState(!!sessionStorage.getItem("token"));
   const [error, setError] = useState("");
@@ -97,7 +102,7 @@ export default function App() {
   };
   const shown = list
     .map(r => ({ ...r, matches: hits.find(h => h.id === r.id)?.matches ?? [] }))
-    .filter(r => (!term || r.matches.length || `${r.name} ${r.cuisine}`.toLowerCase().includes(term))
+    .filter(r => (!picks || picks.includes(r.id)) && (!term || r.matches.length || `${r.name} ${r.cuisine}`.toLowerCase().includes(term))
       && (!filters.cuisines.length || filters.cuisines.includes(r.cuisine)) && r.rating >= filters.rating && (!filters.cost || r.price_band <= filters.cost))
     .sort(order_by[filters.sort] ?? (() => 0));
   const chip = (on: boolean) => `rounded-full border px-4 py-1.5 ${on ? "border-brand bg-brand text-white" : "border-brand/25 bg-white"}`;
@@ -151,12 +156,14 @@ export default function App() {
                 ); })}
               </div>
             </fieldset></>} />}
+            {picks && <p className="rounded-lg bg-white p-3">Showing Genie’s picks. <button className="text-brand underline" onClick={() => setPicks(null)}>Show all restaurants</button></p>}
             {!shown.length && <p>Nothing matches. Try another cuisine or turn off a filter.</p>}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((r, i) => (
                 <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} flex flex-col p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
                   onClick={() => run(async () => { setMenu(await call(`/restaurants/${r.id}/menu`)); scrollTo(0, 0); })}>
-                  <Photo name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"} />
+                  <Photo name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"}
+                    first={`place-${([...list].sort((a, b) => a.id.localeCompare(b.id)).findIndex(x => x.id === r.id) % 30) + 1}`} />
                   <span className="mt-2 flex justify-between gap-2 font-bold">{r.name}<span className="h-fit rounded-md bg-amber-300 px-2 text-sm">★ {r.rating}</span></span>
                   {r.matches.length > 0 && <span className="block text-sm text-brand">{r.matches[0].name} · ₹{r.matches[0].price}</span>}
                   <span className="text-sm opacity-70">{r.eta_minutes} min · {r.cuisine} · {"₹".repeat(r.price_band)}{!r.is_open && " · Closed now"}</span>
@@ -198,7 +205,7 @@ export default function App() {
           if (changed) { const me = await call("/me"); setProfile(me); setCity(me.city); setMenu(null); }
           setCart(await call("/cart")); setPreview(null);
         })}
-        onView={v => { setTab("Restaurants"); setMenu(null); setSearch(v.search ?? ""); setVeg(!!v.veg_only); setFilters({ ...NONE, cuisines: v.cuisine ? [v.cuisine] : [], rating: v.top_rated ? 4 : 0 }); }} />
+        onView={v => { setTab("Restaurants"); setMenu(null); setPicks(v.ids ?? null); setSearch(v.search ?? ""); setVeg(!!v.veg_only); setFilters({ ...NONE, cuisines: v.cuisine ? [v.cuisine] : [], rating: v.top_rated ? 4 : 0 }); }} />
     </>
   );
 }
