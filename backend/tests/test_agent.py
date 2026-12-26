@@ -148,3 +148,23 @@ def test_invented_restaurants_are_replaced(api, monkeypatch):
 
         assert "Green Leaf" not in say()[-1]["reply"]
         assert any(e.get("view", {}).get("ids") for e in say())
+
+def test_streamed_chunks_become_one_message():
+    import asyncio
+
+    class Response:
+        async def aiter_lines(self):
+            chunks = [{"choices": [{"delta": {"content": "Hi "}}]}, {"choices": [{"delta": {"content": "there"}}]},
+                      {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "1", "function": {"name": "view_cart", "arguments": "{"}}]}}]},
+                      {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": "}"}}]}}]}]
+            for chunk in chunks:
+                yield "data: " + json.dumps(chunk)
+            yield "data: [DONE]"
+
+    async def run():
+        sink = asyncio.Queue()
+        message = await agent.read_stream(Response(), sink)
+        assert message["content"] == "Hi there" and sink.qsize() == 2
+        assert message["tool_calls"][0]["function"] == {"name": "view_cart", "arguments": "{}"}
+
+    asyncio.run(run())

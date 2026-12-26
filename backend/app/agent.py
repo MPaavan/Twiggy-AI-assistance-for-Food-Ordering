@@ -1,5 +1,6 @@
 """Genie: an LLM that orders through our own MCP server. Only code can place an order."""
 import asyncio, json, logging, re
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 import httpx2
@@ -75,22 +76,43 @@ class Chat(BaseModel):
     group: str | None = Field(None, max_length=40)
     lang: Literal["en-IN", "hi-IN", "te-IN", "ta-IN", "kn-IN"] = "en-IN"
 
+SINK: ContextVar = ContextVar("sink", default=None)  # receives reply text as it arrives
+
+async def read_stream(res, sink):
+    """Joins Groq's streamed chunks back into one message, passing text on immediately."""
+    text, calls, usage = "", {}, {}
+    async for line in res.aiter_lines():
+        if not line.startswith("data: ") or line == "data: [DONE]":
+            continue
+        chunk = json.loads(line[6:])
+        usage = chunk.get("usage") or chunk.get("x_groq", {}).get("usage") or usage
+        for choice in chunk.get("choices", []):
+            delta = choice.get("delta", {})
+            if delta.get("content"):
+                text += delta["content"]
+                sink.put_nowait(delta["content"])
+            for part in delta.get("tool_calls") or []:
+                call = calls.setdefault(part["index"], {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
+                call["id"] += part.get("id") or ""
+                for key in ("name", "arguments"):
+                    call["function"][key] += part.get("function", {}).get(key) or ""
+    return {"content": text, "tool_calls": [calls[i] for i in sorted(calls)] or None, "usage": usage}
+
 async def llm(messages, tools):
-    """Main model first; on any failure switch straight to the fallback instead of waiting."""
+    """Main model first; on any failure switch straight to the fallback."""
     models = [settings.groq_model, settings.groq_fallback_model]
     async with httpx2.AsyncClient(timeout=20) as http:
         for attempt, model in enumerate(models):
-            body = {"model": model, "messages": messages, "tools": tools, "temperature": 0.2}
+            body = {"model": model, "messages": messages, "tools": tools, "temperature": 0.2, "stream": True}
             if "gpt-oss" in model:
                 body["reasoning_effort"] = "low"
             try:
-                res = await http.post("https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {settings.groq_api_key}"}, json=body)
-                if res.is_error:
-                    logging.error("Groq %s %s: %s", model, res.status_code, res.text[:300])
-                res.raise_for_status()
-                body = res.json()
-                return body["choices"][0]["message"] | {"usage": body.get("usage", {})}
+                async with http.stream("POST", "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {settings.groq_api_key}"}, json=body) as res:
+                    if res.is_error:
+                        logging.error("Groq %s %s: %s", model, res.status_code, (await res.aread())[:300])
+                    res.raise_for_status()
+                    return await read_stream(res, SINK.get() or asyncio.Queue())
             except httpx2.HTTPError:
                 if attempt == len(models) - 1:
                     raise
@@ -148,7 +170,17 @@ async def run(app, authorization, profile, chat):
             used = {"prompt_tokens": 0, "completion_tokens": 0}
             found, changed, corrected = [], False, False
             for _ in range(12):
-                answer = await llm(messages, tools)
+                sink = asyncio.Queue()
+                SINK.set(sink)
+                task = asyncio.create_task(llm(messages, tools))
+                while not task.done() or not sink.empty():
+                    piece = asyncio.create_task(sink.get())
+                    await asyncio.wait({task, piece}, return_when=asyncio.FIRST_COMPLETED)
+                    if piece.done():
+                        yield {"delta": piece.result()}
+                    else:
+                        piece.cancel()
+                answer = await task
                 for key in used:
                     used[key] += answer.get("usage", {}).get(key, 0)
                 calls = answer.get("tool_calls")
