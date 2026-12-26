@@ -2,6 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { call } from "./services/api";
 import { label } from "./Parts";
 
+const SCRIPTS: [RegExp, string][] = [[/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0900-\u097F]/, "hi-IN"]];
+speechSynthesis.getVoices(); // starts loading the voice list
+
+// The language comes from the script of the reply. Returns a note when no voice exists.
+function speak(text: string, spoken: boolean) {
+  const found = SCRIPTS.find(([letters]) => letters.test(text))?.[1];
+  if (!found && !spoken) return "";
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = found ?? "en-IN";
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang.replace("_", "-") === speech.lang);
+  if (voice) speech.voice = voice;
+  else if (found && voices.length) return `This browser has no ${speech.lang} voice. Open the app in Microsoft Edge.`;
+  speechSynthesis.speak(speech);
+  return "";
+}
+
 export default function Genie({ onChange, onView }: { onChange: (changed: boolean) => void; onView: (view: any) => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -33,7 +50,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
-        body: JSON.stringify({ messages: messages.slice(-20).map(m => ({ ...m, content: m.content.slice(0, 2000) })), ...state.current }),
+        body: JSON.stringify({ messages: messages.slice(-20).map(m => ({ ...m, content: m.content.slice(0, 2000) })), ...state.current, lang }),
       });
       if (!res.ok || !res.body) throw new Error();
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -52,7 +69,8 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
             changed = !!event.changed;
             state.current = { pending: event.pending, memory: event.memory };
             setLog([...messages, { role: "assistant", content: event.reply }]);
-            if (spoken) { const speech = new SpeechSynthesisUtterance(event.reply); speech.lang = lang; speechSynthesis.speak(speech); }
+            const note = speak(event.reply, spoken);
+            if (note) setSteps(s => [...s, note]);
           }
         }
       }
@@ -77,7 +95,10 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
   if (!open) return <button className="fixed bottom-4 right-4 z-20 rounded-full bg-brand px-5 py-3 font-bold text-white shadow-lg" onClick={() => setOpen(true)}>Ask Genie</button>;
   return (
     <section aria-label="Genie chat" className="fixed bottom-4 right-4 z-20 flex h-[32rem] max-h-[85vh] w-[24rem] max-w-[92vw] flex-col rounded-2xl border border-brand/20 bg-white shadow-xl">
-      <header className="flex justify-between rounded-t-2xl bg-brand p-3 font-bold text-white">Genie<button onClick={() => { speechSynthesis.cancel(); setOpen(false); }}>Close</button></header>
+      <header className="flex justify-between rounded-t-2xl bg-brand p-3 font-bold text-white">Genie<span className="flex gap-4 text-sm">
+        <button onClick={() => { speechSynthesis.cancel(); setOpen(false); }}>Hide</button>
+        <button onClick={() => { speechSynthesis.cancel(); setLog([]); setSteps([]); state.current = { pending: null, memory: [] }; setOpen(false); }}>End chat</button>
+      </span></header>
       <div className="flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
         {!log.length && <p className="opacity-70">Try “veg biryani under ₹300” or “kuch meetha chahiye”.</p>}
         {log.map((m, i) => <p key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 ${m.role === "user" ? "ml-auto bg-brand text-white" : "bg-mist"}`}>{m.content}</p>)}

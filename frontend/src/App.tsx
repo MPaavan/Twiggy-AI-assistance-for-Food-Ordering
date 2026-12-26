@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { call } from "./services/api";
 import Genie from "./Genie";
+import { AccountMenu, Favourites, Profile } from "./Account";
 import { NONE, Filters, DishCard, Orders, group } from "./Parts";
 
 const CITIES = ["Hyderabad", "Bengaluru", "Pune", "Chennai", "Mumbai", "Delhi"];
@@ -14,7 +15,7 @@ const EMPTY = { items: [] as any[], subtotal: 0 };
 // Photos come from scripts/photos.py; the coloured box shows if one is missing.
 const slug = (s: string) => s.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const Photo = ({ name, size = "h-44", first }: { name: string; size?: string; first?: string }) => (
-  <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-sky-400 ${size}`}>
+  <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-black ${size}`}>
     <img key={first ?? name} className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
       src={`/photos/${first ?? slug(name)}.jpg`} onError={e => {
         const img = e.currentTarget;
@@ -113,12 +114,13 @@ export default function App() {
         <button className="text-2xl font-extrabold text-brand" onClick={() => { setTab("Restaurants"); setMenu(null); }}>Twiggy Genie</button>
         <nav className="mr-auto flex gap-1">{["Restaurants", "Cart", "Orders"].map(t => (
           <button key={t} className={`rounded-full px-4 py-1.5 font-semibold ${tab === t ? "bg-brand text-white" : ""}`} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>
-            {t}{t === "Cart" && cart.items.length > 0 && ` (${cart.items.reduce((n, i) => n + i.quantity, 0)})`}
+            {t === "Restaurants" ? "Home" : t}{t === "Cart" && cart.items.length > 0 && ` (${cart.items.reduce((n, i) => n + i.quantity, 0)})`}
           </button>))}</nav>
-        <label className="flex items-center gap-1 rounded-full border border-brand/25 bg-mist px-3 py-1">📍<select className="bg-transparent font-semibold outline-none" aria-label="Delivery location" value={city} onChange={e => changeCity(e.target.value)}>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>
-        <button className="underline" onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
+        <AccountMenu go={setTab} />
       </header>
       <main className="mx-auto grid max-w-5xl gap-6 p-4">
+        {tab === "Favourites" && <section className="grid gap-3">{alert}<Favourites add={id => setQty(id, qty(id) + 1)} /></section>}
+        {tab === "Profile" && <section className="grid gap-3">{alert}<Profile profile={profile} cities={CITIES} save={saveProfile} moveTo={changeCity} /></section>}
         {tab === "Orders" && <section className="grid gap-4"><Orders /></section>}
         <section className={tab === "Restaurants" ? "grid content-start gap-4" : "hidden"}>
           {alert}
@@ -130,13 +132,28 @@ export default function App() {
             <div className="grid gap-3 md:grid-cols-2">
               {group(menu.dishes.filter((d: any) => !veg || d.veg_type === "veg")).map(([name, items]) => (
                 <DishCard key={name} name={name} items={items} closed={!menu.restaurant.is_open} photo={<Photo name={name} size="h-24 w-24" />}
-                  add={(id: string) => setQty(id, qty(id) + 1)} />
+                  add={(id: string) => setQty(id, qty(id) + 1)}
+                  liked={profile?.favourites ?? []} like={(id: string, on: boolean) => run(async () => setProfile({ ...profile, favourites: await call("/favourites", "PUT", { dish_id: id, liked: on }) }))} />
               ))}
             </div>
           </> : <>
-            <h1 className="text-4xl font-extrabold">What sounds good in {city}?</h1>
-            <input className={field} type="search" placeholder="Search for a dish, restaurant or cuisine" aria-label="Search" value={search} onChange={e => setSearch(e.target.value)} />
-            <button className={`${chip(false)} justify-self-start`} onClick={() => setShowFilters(true)}>⚙ Filters</button>
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-green-900 via-green-700 to-black px-4 py-16 text-center text-white">
+              {["🍛", "🥘", "🍜", "🥗", "🍰", "🫓"].map((food, i) => <span key={food} aria-hidden="true" className="float absolute text-4xl" style={{ left: `${[4, 16, 28, 68, 80, 90][i]}%`, top: i % 2 ? "68%" : "8%", animationDelay: `${i * 0.6}s` }}>{food}</span>)}
+              <h1 className="relative text-4xl font-extrabold">Hungry in {city}? Dig in!</h1>
+              <input className="relative mt-5 w-full max-w-xl rounded-full bg-white px-5 py-3 text-ink" type="search" placeholder="Search for a dish, restaurant or cuisine" aria-label="Search" value={search} onChange={e => setSearch(e.target.value)} />
+              <div className="banner-controls relative mt-3 flex flex-wrap items-center justify-center gap-3 text-ink">
+  <label className="flex items-center gap-1 rounded-full border border-brand/25 bg-mist px-3 py-1">📍<select className="bg-transparent font-semibold outline-none" aria-label="Delivery location" value={city} onChange={e => changeCity(e.target.value)}>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>
+  <button className={`${chip(false)}`} onClick={() => setShowFilters(true)}>⚙ Filters</button>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold">Pick your craving</h2>
+            <div className="flex gap-5 overflow-x-auto p-1">
+              {[...new Set<string>(list.map(r => r.cuisine))].map(c => { const on = filters.cuisines.includes(c); return (
+                <button key={c} className="grid shrink-0 justify-items-center gap-2" aria-pressed={on} onClick={() => setFilters({ ...filters, cuisines: on ? [] : [c] })}>
+                  <span className={`overflow-hidden rounded-full border-4 transition hover:scale-105 ${on ? "border-brand" : "border-white"}`}><Photo name={c} size="h-20 w-20" /></span>
+                  <span className={`text-sm ${on ? "font-bold text-brand" : "font-semibold"}`}>{c}</span>
+                </button>); })}
+            </div>
             {showFilters && <Filters filters={filters} apply={setFilters} close={() => setShowFilters(false)} cuisines={[...new Set<string>(list.map(r => r.cuisine))]}
               eat={<><label className="mb-3 flex gap-2"><input type="checkbox" checked={veg} onChange={e => setVeg(e.target.checked)} /> Show veg only</label>profile && <fieldset className={`flex flex-wrap items-center gap-3 p-3`}>
               <legend className="sr-only">How you eat</legend>
@@ -158,7 +175,7 @@ export default function App() {
             </fieldset></>} />}
             {picks && <p className="rounded-lg bg-white p-3">Showing Genie’s picks. <button className="text-brand underline" onClick={() => setPicks(null)}>Show all restaurants</button></p>}
             {!shown.length && <p>Nothing matches. Try another cuisine or turn off a filter.</p>}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((r, i) => (
                 <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} flex flex-col p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
                   onClick={() => run(async () => { setMenu(await call(`/restaurants/${r.id}/menu`)); scrollTo(0, 0); })}>
@@ -209,3 +226,5 @@ export default function App() {
     </>
   );
 }
+
+

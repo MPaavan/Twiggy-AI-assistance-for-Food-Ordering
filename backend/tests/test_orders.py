@@ -81,3 +81,11 @@ def test_cancel_reason_stays_in_history(api):
     api.post(f"/api/orders/{cid}/cancel", json={"reason": "Ordered by mistake"}, headers=a)
     first = api.get("/api/orders", headers=a).json()[0]
     assert first["status"] == "CANCELLED" and first["cancel_reason"] == "Ordered by mistake"
+
+def test_favourites_are_private_and_survive_profile_save(api):
+    a, b = login(api), login(api)
+    api.put("/api/favourites", json={"dish_id": "ok", "liked": True}, headers=a)
+    me = api.get("/api/me", headers=a).json()
+    api.put("/api/me", json=me | {"budget": 700}, headers=a)
+    assert [d["id"] for d in api.get("/api/favourites", headers=a).json()] == ["ok"]
+    assert api.get("/api/favourites", headers=b).json() == []

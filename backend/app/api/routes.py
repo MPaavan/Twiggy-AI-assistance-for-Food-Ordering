@@ -5,7 +5,7 @@ from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 from app.core.db import SessionLocal
-from app.models import CartItem, Token, User
+from app.models import CartItem, Dish, Restaurant, Token, User
 from app.safety import normalise_allergens
 from app.services import commerce as c
 
@@ -23,6 +23,7 @@ class Profile(BaseModel):
     city: Literal["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai", "Delhi"]
     budget: int = Field(500, gt=0, le=100000)
     address: str = Field("", max_length=200)
+    favourites: list[str] = Field(default_factory=list, max_length=100)
 
     @field_validator("city", mode="before")
     @classmethod
@@ -124,6 +125,28 @@ def preview(u=Depends(current), s=DB):
 @router.post("/orders")
 def place(body: Place, u=Depends(current), s=DB):
     return c.place(s, u, body.confirmation_id, body.confirm_high_value)
+
+class Like(BaseModel):
+    dish_id: str
+    liked: bool
+
+@router.put("/favourites")
+def like(body: Like, u=Depends(current), s=DB):
+    if not s.get(Dish, body.dish_id):
+        raise HTTPException(404, "Dish not found")
+    saved = [i for i in u.profile.get("favourites", []) if i != body.dish_id]
+    u.profile = u.profile | {"favourites": (saved + [body.dish_id] if body.liked else saved)[-100:]}
+    return u.profile["favourites"]
+
+@router.get("/favourites")
+def favourites(u=Depends(current), s=DB):
+    found = []
+    for dish_id in u.profile.get("favourites", []):
+        d = s.get(Dish, dish_id)
+        r = s.get(Restaurant, d.restaurant_id)
+        found.append({"id": d.id, "name": d.name, "price": d.price, "restaurant": r.name,
+                      "available": r.is_open and r.city == u.profile["city"] and c.allowed(u, d)})
+    return found
 
 @router.get("/orders")
 def my_orders(u=Depends(current), s=DB):

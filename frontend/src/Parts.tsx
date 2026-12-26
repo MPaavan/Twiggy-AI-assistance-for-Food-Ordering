@@ -37,7 +37,7 @@ export function Filters({ filters, apply, close, cuisines, eat }: any) {
 const base = (name: string) => name.replace(/\s*\((Regular|Large|Special|Combo)\)$/, "");
 export const group = (dishes: any[]) => Object.entries(dishes.reduce((all: any, d) => ({ ...all, [base(d.name)]: [...(all[base(d.name)] ?? []), d] }), {})) as [string, any[]][];
 
-export function DishCard({ name, items, photo, closed, add }: any) {
+export function DishCard({ name, items, photo, closed, add, liked, like }: any) {
   const [id, setId] = useState(items[0].id);
   const d = items.find((x: any) => x.id === id) ?? items[0];
   return (
@@ -51,6 +51,7 @@ export function DishCard({ name, items, photo, closed, add }: any) {
         </select>
         {d.allergens.length > 0 && <p className="text-xs opacity-70">Contains {d.allergens.join(", ")}</p>}
       </div>
+      <button className="text-2xl text-brand" aria-label={`Favourite ${name}`} aria-pressed={liked.includes(d.id)} onClick={() => like(d.id, !liked.includes(d.id))}>{liked.includes(d.id) ? "♥" : "♡"}</button>
       <button className={btn} disabled={closed} onClick={() => add(d.id)}>Add</button>
     </article>
   );

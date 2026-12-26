@@ -1,3 +1,11 @@
 @import "tailwindcss";
-@theme { --color-brand: #1457d9; --color-ink: #0c1f3f; --color-mist: #f2f6ff; }
+@theme { --color-brand: #15803d; --color-ink: #0a0a0a; --color-mist: #f4f6f4; }
 body { @apply bg-mist text-ink font-sans; }
+.float { animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-14px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+body { background: linear-gradient(180deg, #d9f2e0 0%, #f4f6f4 40%, #e8f5ec 100%) fixed; }
+body { background: linear-gradient(180deg, #d9f2e0 0%, #f4f6f4 40%, #e8f5ec 100%) fixed; }
+
+/* mint */
+body { background: radial-gradient(circle at 0% 15%, #b7ebc6 0, transparent 38%), radial-gradient(circle at 100% 35%, #e3f3b0 0, transparent 35%), radial-gradient(circle at 45% 100%, #bfe8dc 0, transparent 45%), #eef8f0 fixed; min-height: 100vh; }

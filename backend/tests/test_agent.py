@@ -118,3 +118,33 @@ def test_yes_in_indian_languages():
         assert agent.YES.match(text), text
     for text in ["వద్దు", "வேண்டாம்", "ಬೇಡ", "नहीं", "సరే కానీ వద్దు"]:
         assert not agent.YES.match(text), text
+
+def test_invented_restaurants_are_replaced(api, monkeypatch):
+    db = app.dependency_overrides[get_db]
+
+    class Sessions:
+        begin = staticmethod(contextmanager(db))
+        def __enter__(self):
+            self.cm = contextmanager(db)()
+            return self.cm.__enter__()
+        def __exit__(self, *error):
+            return self.cm.__exit__(*error)
+
+    fake_list = {"content": "1. Green Leaf Cafe - 15 min delivery"}
+    steps = [fake_list, fake_list, call("show_restaurants", veg_only=True), {"content": "Shown."}]
+
+    async def fake(messages, tools):
+        return steps.pop(0)
+
+    monkeypatch.setattr(mcp_server, "SessionLocal", Sessions)
+    monkeypatch.setattr(agent, "llm", fake)
+    monkeypatch.setattr(agent.settings, "groq_api_key", "test")
+    with TestClient(app) as client:
+        headers = login(client)
+
+        def say():
+            body = {"messages": [{"role": "user", "content": "veg restaurants"}]}
+            return [json.loads(x) for x in client.post("/api/chat", json=body, headers=headers).text.splitlines()]
+
+        assert "Green Leaf" not in say()[-1]["reply"]
+        assert any(e.get("view", {}).get("ids") for e in say())
