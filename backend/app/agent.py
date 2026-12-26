@@ -52,6 +52,8 @@ def local(name, description, **fields):
             "parameters": {"type": "object", "properties": {k: {"type": v} if isinstance(v, str) else v for k, v in fields.items()}}}}
 
 LOCAL = [
+    local("group_order", "Shared group order. start needs restaurant_id; add needs dish_id and quantity; view; preview (host only).",
+          action={"type": "string", "enum": ["start", "add", "view", "preview"]}, restaurant_id="string", dish_id="string", quantity="integer"),
     local("my_orders", "The user's recent orders, to suggest their usual."),
     local("change_preferences", "Change the profile. Diet and allergy changes wait for the user's yes. allergens is the full new list.",
           diet={"type": "string", "enum": ["veg", "jain", "eggetarian", "nonveg"]},
@@ -70,6 +72,7 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=20)
     pending: Pending | None = None
     memory: list[str] = Field(default_factory=list, max_length=30)
+    group: str | None = Field(None, max_length=40)
     lang: Literal["en-IN", "hi-IN", "te-IN", "ta-IN", "kn-IN"] = "en-IN"
 
 async def llm(messages, tools):
@@ -138,6 +141,8 @@ async def run(app, authorization, profile, chat):
             language = {"hi-IN": "Hindi", "te-IN": "Telugu", "ta-IN": "Tamil", "kn-IN": "Kannada"}.get(chat.lang)
             if language:
                 system += f"\nThe user selected {language}. Write every reply in {language} script, even if they type in English. Keep dish and restaurant names in English."
+            if chat.group:
+                system += "\nA group order is open. Add dishes with group_order, not add_to_cart. Preview it with group_order."
             messages = [{"role": "system", "content": system}] + [m.model_dump() for m in chat.messages[-10:]]
             pending = None  # any new request voids the old preview
             used = {"prompt_tokens": 0, "completion_tokens": 0}
@@ -182,6 +187,28 @@ async def run(app, authorization, profile, chat):
                             found += [r["name"] for r in rows if r["is_open"]]
                             messages.append({"role": "tool", "tool_call_id": call["id"], "content":
                                 "Shown on screen: " + ", ".join(f'{r["name"]} ({r["rating"]})' for r in rows[:5]) or "none"})
+                            continue
+                        if name == "group_order":
+                            action, base = args.get("action"), "http://genie/api/groups"
+                            if action == "start":
+                                res = await http.post(base, json={"restaurant_id": args.get("restaurant_id", "")})
+                                if res.is_success:
+                                    chat.group = res.json()["code"]
+                                    yield {"group": chat.group}
+                            elif not chat.group:
+                                res = None
+                            elif action == "add":
+                                res = await http.put(f"{base}/{chat.group}/items", json={"dish_id": args.get("dish_id", ""), "quantity": args.get("quantity", 1)})
+                            elif action == "preview":
+                                res = await http.post(f"{base}/{chat.group}/preview")
+                                if res.is_success:
+                                    data = res.json()
+                                    pending = Pending(confirmation_id=data["confirmation_id"], large=data["needs_high_value_confirmation"])
+                            else:
+                                res = await http.get(f"{base}/{chat.group}")
+                            data = res.json() if res else {"detail": "No group order is open. Start one first."}
+                            messages.append({"role": "tool", "tool_call_id": call["id"], "content":
+                                json.dumps({k: v for k, v in data.items() if k not in ("dishes", "restaurant")}, ensure_ascii=False)})
                             continue
                         if name == "my_orders":
                             past = (await http.get("http://genie/api/orders")).json()[:5]

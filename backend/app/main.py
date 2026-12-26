@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from app.api import health, routes
 from app.services.commerce import Rejected
+from app import groups
 
 @asynccontextmanager
 async def lifespan(app):
@@ -18,6 +19,7 @@ app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 app.router.routes.append(Route("/mcp", mcp_server.Endpoint()))
 app.include_router(health.router)
 app.include_router(routes.router)
+app.include_router(groups.router)
 app.include_router(agent.router)
 
 @app.exception_handler(Rejected)

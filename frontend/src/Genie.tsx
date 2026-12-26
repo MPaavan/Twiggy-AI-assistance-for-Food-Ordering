@@ -50,7 +50,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
-        body: JSON.stringify({ messages: messages.slice(-20).map(m => ({ ...m, content: m.content.slice(0, 2000) })), ...state.current, lang }),
+        body: JSON.stringify({ messages: messages.slice(-20).map(m => ({ ...m, content: m.content.slice(0, 2000) })), ...state.current, lang, group: new URLSearchParams(location.search).get("group") }),
       });
       if (!res.ok || !res.body) throw new Error();
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -62,7 +62,12 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
         buffer = lines.pop()!;
         for (const line of lines.filter(Boolean)) {
           const event = JSON.parse(line);
-          if (event.view) onView(event.view);
+          if (event.group) {
+            history.replaceState(null, "", `/?group=${event.group}`);
+            onView({ group: event.group });
+            dispatchEvent(new Event("group"));
+          }
+          else if (event.view) onView(event.view);
           else if (event.sync) onChange(true);
           else if (event.tool) setSteps(s => [...s, event.tool]);
           else {

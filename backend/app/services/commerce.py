@@ -136,7 +136,9 @@ def place(s, user, confirmation_id, confirm_high_value=False):
     order = own(s, user, confirmation_id)
     if order.placed_at or order.expires < time.time():
         raise Rejected("Confirmation already used or expired. Preview again")
-    if summarise(s, user) != order.summary:
+    from app import groups  # imported here: groups builds on this module
+    code = order.summary.get("group")
+    if (groups.summary(s, user, code) if code else summarise(s, user)) != order.summary:
         raise Rejected("Cart or prices changed. Preview again")
     if order.summary["total"] > HIGH_VALUE and not confirm_high_value:
         raise Rejected("Order is above ₹2,000 and needs an extra confirmation")
@@ -144,7 +146,10 @@ def place(s, user, confirmation_id, confirm_high_value=False):
                         .values(placed_at=time.time()))
     if claimed.rowcount != 1:
         raise Rejected("Confirmation already used")
-    s.execute(delete(CartItem).where(CartItem.user_id == user.id))
+    if code:
+        groups.close(s, code)
+    else:
+        s.execute(delete(CartItem).where(CartItem.user_id == user.id))
     s.refresh(order)
     return track(s, user, order.id)
 

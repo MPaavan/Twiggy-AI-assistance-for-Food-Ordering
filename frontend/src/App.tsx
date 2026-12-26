@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { call } from "./services/api";
 import Genie from "./Genie";
+import Group from "./Group";
 import { AccountMenu, Favourites, Profile } from "./Account";
 import { NONE, Filters, DishCard, Orders, group } from "./Parts";
 
@@ -27,7 +28,7 @@ const Photo = ({ name, size = "h-44", first }: { name: string; size?: string; fi
 
 export default function App() {
   const [picks, setPicks] = useState<string[] | null>(null);
-  const [tab, setTab] = useState("Restaurants");
+  const [tab, setTab] = useState(new URLSearchParams(location.search).has("group") ? "Group" : "Restaurants");
   const [signedIn, setSignedIn] = useState(!!sessionStorage.getItem("token"));
   const [error, setError] = useState("");
   const [city, setCity] = useState("");
@@ -112,7 +113,7 @@ export default function App() {
     <>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-4 border-b border-brand/10 bg-white px-4 py-3">
         <button className="text-2xl font-extrabold text-brand" onClick={() => { setTab("Restaurants"); setMenu(null); }}>Twiggy Genie</button>
-        <nav className="mr-auto flex gap-1">{["Restaurants", "Cart", "Orders"].map(t => (
+        <nav className="mr-auto flex gap-1">{["Restaurants", "Cart", "Group", "Orders"].map(t => (
           <button key={t} className={`rounded-full px-4 py-1.5 font-semibold ${tab === t ? "bg-brand text-white" : ""}`} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>
             {t === "Restaurants" ? "Home" : t}{t === "Cart" && cart.items.length > 0 && ` (${cart.items.reduce((n, i) => n + i.quantity, 0)})`}
           </button>))}</nav>
@@ -121,11 +122,12 @@ export default function App() {
       <main className="mx-auto grid max-w-5xl gap-6 p-4">
         {tab === "Favourites" && <section className="grid gap-3">{alert}<Favourites add={id => setQty(id, qty(id) + 1)} /></section>}
         {tab === "Profile" && <section className="grid gap-3">{alert}<Profile profile={profile} cities={CITIES} save={saveProfile} moveTo={changeCity} /></section>}
+        {tab === "Group" && <section className="grid gap-3"><Group restaurants={list} done={() => setTab("Orders")} /></section>}
         {tab === "Orders" && <section className="grid gap-4"><Orders /></section>}
         <section className={tab === "Restaurants" ? "grid content-start gap-4" : "hidden"}>
           {alert}
           {menu ? <>
-            <button className="justify-self-start text-brand underline" onClick={() => setMenu(null)}>Back to restaurants</button>
+            <button className="justify-self-start text-brand underline" onClick={() => setMenu(null)}>Back to home</button>
             <Photo name={menu.restaurant.cuisine} size="h-64" />
             <h1 className="text-3xl font-extrabold">{menu.restaurant.name}</h1>
             <p>★ {menu.restaurant.rating} · open {menu.restaurant.open_hours}{!menu.restaurant.is_open && " · Closed now"}</p>
@@ -222,9 +224,11 @@ export default function App() {
           if (changed) { const me = await call("/me"); setProfile(me); setCity(me.city); setMenu(null); }
           setCart(await call("/cart")); setPreview(null);
         })}
-        onView={v => { setTab("Restaurants"); setMenu(null); setPicks(v.ids ?? null); setSearch(v.search ?? ""); setVeg(!!v.veg_only); setFilters({ ...NONE, cuisines: v.cuisine ? [v.cuisine] : [], rating: v.top_rated ? 4 : 0 }); }} />
+        onView={v => { if (v.group) return setTab("Group"); setTab("Restaurants"); setMenu(null); setPicks(v.ids ?? null); setSearch(v.search ?? ""); setVeg(!!v.veg_only); setFilters({ ...NONE, cuisines: v.cuisine ? [v.cuisine] : [], rating: v.top_rated ? 4 : 0 }); }} />
     </>
   );
 }
+
+
 
 

@@ -41,19 +41,37 @@ export function Favourites({ add }: { add: (id: string) => void }) {
   );
 }
 
+function Section({ title, summary, children }: any) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className={`${card} grid gap-3`}>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">{title}</h2>
+        <button className="rounded-full border border-brand/30 px-4 py-1" onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</button>
+      </div>
+      {editing ? children : <p className="opacity-70">{summary}</p>}
+    </div>
+  );
+}
+
 export function Profile({ profile, cities, save, moveTo }: any) {
   if (!profile) return null;
   const box = "w-full rounded-lg border border-brand/25 p-2";
   return (
     <>
-      <h1 className="text-3xl font-extrabold">Profile & settings</h1>
-      <div className={`${card} grid gap-3`}>
-        <label>Delivery location<select className={box} value={profile.city} onChange={e => moveTo(e.target.value)}>{cities.map((c: string) => <option key={c}>{c}</option>)}</select></label>
-        <label>Delivery address<input key={profile.address} className={box} maxLength={200} defaultValue={profile.address ?? ""} onBlur={e => save({ address: e.target.value })} /></label>
+      <h1 className="text-3xl font-extrabold">Your account</h1>
+      <Section title="Delivery location" summary={profile.city}>
+        <select className={box} aria-label="City" value={profile.city} onChange={e => moveTo(e.target.value)}>{cities.map((c: string) => <option key={c}>{c}</option>)}</select>
+      </Section>
+      <Section title="Food preferences" summary={`${profile.diet}. Avoids ${profile.allergens.join(", ") || "nothing"}. Budget Rs ${profile.budget}.`}>
         <label>Diet<select className={box} value={profile.diet} onChange={e => save({ diet: e.target.value })}>{["veg", "jain", "eggetarian", "nonveg"].map(d => <option key={d}>{d}</option>)}</select></label>
-        <label>Usual budget ₹<input key={profile.budget} className={box} type="number" min={1} defaultValue={profile.budget} onBlur={e => Number(e.target.value) > 0 && save({ budget: Number(e.target.value) })} /></label>
-        <p className="text-sm opacity-70">Allergies are set under Filters. Changes save when you leave a field.</p>
-      </div>
+        <label>Budget<input key={profile.budget} className={box} type="number" min={1} defaultValue={profile.budget} onBlur={e => Number(e.target.value) > 0 && save({ budget: Number(e.target.value) })} /></label>
+        <p className="text-sm opacity-70">Allergies are set under Filters.</p>
+      </Section>
+      <Section title="Address" summary={profile.address || "No saved address yet."}>
+        <input key={profile.address} className={box} aria-label="Address" maxLength={200} defaultValue={profile.address ?? ""} onBlur={e => save({ address: e.target.value })} />
+      </Section>
+      <button className="justify-self-start rounded-full border border-brand/30 bg-white px-5 py-2" onClick={() => { sessionStorage.clear(); location.reload(); }}>Log out</button>
     </>
   );
 }
