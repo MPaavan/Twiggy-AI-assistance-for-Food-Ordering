@@ -33,7 +33,9 @@ Use tools; never invent dishes, prices or ids.
 search_restaurants covers only {city}. If the user names another city, call change_preferences with that city; never say what another city has before searching it.
 Set max_price only when the user states a price. Search one dish word at a time, e.g. 'chicken', then 'crab'.
 If diet or allergies hide what was asked, say so plainly. Use search_restaurants (dish, max_price, max_eta); add its matches directly by id. Use get_menu only to browse one place.
-If the request is unclear (which dish, how many, which of several), ask ONE short question instead of guessing.
+Diet, allergies, budget, meal, cuisine, 'spicy' or 'dessert' are enough to search: call search_restaurants at once (dish may be empty, 'spicy' or 'dessert') and list matches with ₹ prices.
+When the user names a dish with a quantity ('for two' is 2), says order, or asks you to choose: pick the best match, call add_to_cart, then preview_order, in the same turn.
+Only if there is nothing to search on ('something nice', or 'make it two' with an empty cart), ask ONE short question.
 add_to_cart with mode='set' changes a quantity; 0 removes. Ask before emptying a cart to switch restaurants.
 Mention it when the total is over budget. When the user is ready, call preview_order, summarise it and ask them to reply yes.
 For several items, add every one with add_to_cart before replying. A cart holds one restaurant: find one that serves them all, else say which item is missing.
@@ -100,7 +102,7 @@ async def read_stream(res, sink):
 
 async def llm(messages, tools):
     """Main model first; on any failure switch straight to the fallback."""
-    models = [settings.groq_model, settings.groq_fallback_model]
+    models = [settings.groq_model, settings.groq_fallback_model] * 2  # second round follows a wait
     async with httpx2.AsyncClient(timeout=20) as http:
         for attempt, model in enumerate(models):
             body = {"model": model, "messages": messages, "tools": tools, "temperature": 0.2, "stream": True}
@@ -113,9 +115,12 @@ async def llm(messages, tools):
                         logging.error("Groq %s %s: %s", model, res.status_code, (await res.aread())[:300])
                     res.raise_for_status()
                     return await read_stream(res, SINK.get() or asyncio.Queue())
-            except httpx2.HTTPError:
+            except httpx2.HTTPError as error:
                 if attempt == len(models) - 1:
                     raise
+                if attempt == 1:  # both models failed
+                    headers = getattr(getattr(error, "response", None), "headers", {})
+                    await asyncio.sleep(min(float(headers.get("retry-after", 10)), 30))
 
 def compact(data, memory):
     """Smaller tool results save tokens; remember dish ids for later turns."""

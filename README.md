@@ -26,8 +26,8 @@ Second terminal: `cd frontend; npm install; npm run dev`, then open http://local
     Invoke-RestMethod http://127.0.0.1:8000/api/eval/token -Method Post -ContentType application/json -Body $body
 
 Connect an MCP client (Streamable HTTP) to `/mcp` with header `Authorization: Bearer <token>`.
-Web test login: use "Sign up" with any email and an 8+ character password.
-Automated client check: `python scripts/mcp_check.py`.
+Test login: `demo@twiggy.app` / `demo12345` (public demo account, created by the seed script).
+Automated client check: `python scripts/mcp_check.py`. MCP Inspector: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP, URL `/mcp`, same header.
 
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order` (needs the confirmation id), `track_order`, `cancel_order`.
 
@@ -35,12 +35,25 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
     cd backend; python -m pytest -q
     python scripts/evals.py --limit 25
 
-Results are written to `docs/eval_results.md`. **Not yet run against the real model, so no scores are claimed.**
+Results are written to `docs/eval_results.md` and copied below by the script.
+
+<!-- evals -->
+Run 27 Dec 2026 13:11 on 32 intents.
+
+- Task success: 28/32
+- Constraint violations: 0
+- Model or server errors: 0
+- Average tool calls: 1.3
+- Average latency per intent: 1.4 s
+- Estimated LLM cost: $0.0201 ($0.15/M input, $0.6/M output)
+Full table: docs/eval_results.md
+<!-- /evals -->
 
 ## Feature status
 - Working locally: sign up and log in, search and filters, ETA, cart, orders, tracking, cancellation, MCP, Genie, guardrails.
 - Bonus: voice, Hinglish and Indian languages (quality depends on model and browser voices).
-- Not built: shared-link group ordering, token-by-token streaming (tool steps do stream), saved address book.
+- Group ordering by shared link, also through Genie. Streaming replies and a live cart in the chat.
+- Not built: multiple saved addresses, weather suggestions.
 
 ## AI usage log
 Built with Claude (Anthropic): planning, code, tests and debugging. I ran and checked it on my machine.

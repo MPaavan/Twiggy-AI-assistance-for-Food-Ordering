@@ -25,6 +25,14 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
   const [log, setLog] = useState<{ role: string; content: string }[]>([]);
   const [steps, setSteps] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [cart, setCart] = useState<any>({ items: [], subtotal: 0 });
+  useEffect(() => {
+    if (!open) return;
+    const load = () => call("/cart").then(setCart).catch(() => {});
+    load();
+    const timer = setInterval(load, 2000);
+    return () => clearInterval(timer);
+  }, [open]);
   const [lang, setLang] = useState("en-IN");
   const state = useRef<{ pending: unknown; memory: string[] }>({ pending: null, memory: [] });
 
@@ -46,6 +54,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
     const messages = [...log, { role: "user", content: message }];
     setLog(messages); setText(""); setSteps([]); setBusy(true);
     let changed = false;
+    let partial = "";
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -62,14 +71,18 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
         buffer = lines.pop()!;
         for (const line of lines.filter(Boolean)) {
           const event = JSON.parse(line);
-          if (event.group) {
+          if (event.delta) {
+            partial += event.delta;
+            setLog([...messages, { role: "assistant", content: partial }]);
+          }
+          else if (event.group) {
             history.replaceState(null, "", `/?group=${event.group}`);
             onView({ group: event.group });
             dispatchEvent(new Event("group"));
           }
           else if (event.view) onView(event.view);
           else if (event.sync) onChange(true);
-          else if (event.tool) setSteps(s => [...s, event.tool]);
+          else if (event.tool) { partial = ""; setSteps(s => [...s, event.tool]); }
           else {
             changed = !!event.changed;
             state.current = { pending: event.pending, memory: event.memory };
@@ -104,6 +117,10 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
         <button onClick={() => { speechSynthesis.cancel(); setOpen(false); }}>Hide</button>
         <button onClick={() => { speechSynthesis.cancel(); setLog([]); setSteps([]); state.current = { pending: null, memory: [] }; setOpen(false); }}>End chat</button>
       </span></header>
+      <div className="max-h-24 overflow-y-auto border-b bg-mist px-3 py-2 text-sm" aria-label="Live cart">
+        <b>Cart · ₹{cart.subtotal}</b>
+        {cart.items.length ? cart.items.map((i: any) => <p key={i.dish_id}>{i.quantity} × {i.name}</p>) : <p className="opacity-60">Empty</p>}
+      </div>
       <div className="flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
         {!log.length && <p className="opacity-70">Try “veg biryani under ₹300” or “kuch meetha chahiye”.</p>}
         {log.map((m, i) => <p key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 ${m.role === "user" ? "ml-auto bg-brand text-white" : "bg-mist"}`}>{m.content}</p>)}

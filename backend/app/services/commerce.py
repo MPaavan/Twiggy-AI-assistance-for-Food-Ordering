@@ -1,5 +1,5 @@
 """All business rules live here so REST and MCP share them."""
-import math, secrets, time
+import math, re, secrets, time
 from sqlalchemy import delete, select, update
 from app.core.config import settings
 from app.models import CartItem, Dish, Order, Restaurant
@@ -8,6 +8,8 @@ from app.safety import is_allowed
 CITIES = {"Bengaluru": (12.9716, 77.5946), "Hyderabad": (17.385, 78.4867), "Pune": (18.5204, 73.8567),
           "Chennai": (13.0827, 80.2707), "Mumbai": (19.076, 72.8777), "Delhi": (28.6139, 77.209)}
 HIGH_VALUE = 2000
+# No dish is literally called "dessert", so category words need their own list.
+DESSERTS = ("gulab jamun", "rasmalai", "chocolate brownie", "fruit custard", "peanut chikki")
 
 class Rejected(Exception):
     pass
@@ -32,7 +34,15 @@ def wanted(d, text, loose):
             if d.veg_type != "nonveg":
                 return False
             text = text.replace(phrase, " ")
-    skip = {"any", "anything", "like", "item", "items", "dish", "dishes", "food", "and"}
+    text, mild = re.subn(r"\b(not spicy|less spicy|mild)\b", " ", text)
+    text, spicy = re.subn(r"\bspicy\b", " ", text)
+    text, dessert = re.subn(r"\b(desserts?|sweets?)\b", " ", text)
+    if (mild and d.spice_level > 2) or (spicy and d.spice_level < 3):
+        return False
+    if dessert and not d.name.lower().startswith(DESSERTS):
+        return False
+    skip = {"any", "anything", "something", "some", "like", "item", "items", "dish", "dishes", "food", "and",
+            "a", "light", "breakfast", "lunch", "dinner", "meal"}
     groups = [[w for w in g.split() if w not in skip] for g in text.replace(",", " or ").replace("/", " or ").split(" or ")]
     groups = [g for g in groups if g]
     match = any if loose else all
@@ -49,13 +59,15 @@ def search(s, user, q="", cuisine=None, veg_only=False, max_price=None, min_rati
         dishes = s.scalars(select(Dish).where(Dish.restaurant_id == r.id))
         fits = [d for d in dishes if allowed(user, d) and (not veg_only or d.veg_type == "veg")
                 and (max_price is None or d.price <= max_price) and wanted(d, dish, loose)]
+        if max_eta is not None:  # every match must arrive in time, not just the quickest one
+            fits = [d for d in fits if d.prep_minutes + travel(user, r) <= max_eta]
         eta = min((d.prep_minutes for d in fits), default=0) + travel(user, r)
         if fits and (max_eta is None or eta <= max_eta):
             names = sorted({d.name for d in fits})  # cover: a dish they serve, varied by restaurant
             start = sum(map(ord, r.id)) % len(names)
             cover = min(names[start:] + names[:start], key=lambda n: used.get(n.split(" (")[0], 0))  # least repeated
             used[cover.split(" (")[0]] = used.get(cover.split(" (")[0], 0) + 1
-            best = sorted(fits, key=lambda d: (-d.rating, d.price))[:3] if dish or max_price else []
+            best = sorted(fits, key=lambda d: (-d.rating, d.price))[:3]
             found.append(public(r) | {"cover": cover, "eta_minutes": eta,
                                       "matches": [{"id": d.id, "name": d.name, "price": d.price} for d in best]})
     if not found and dish and not loose:
