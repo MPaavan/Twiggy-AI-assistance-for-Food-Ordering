@@ -77,4 +77,4 @@ Full table: docs/eval_results.md
 - Photos are from Wikimedia Commons and only illustrate. They are not of the listed restaurants. See `/image_credits.json` and `/photos/credits.html`.
 
 ## AI usage log
-Claude (Anthropic) wrote much of the code, the tests and these documents, and helped with debugging and deployment steps. I chose the features and design, ran and tested the app, reported bugs and deployed it.
+I used Claude as a development assistant to help with code generation, debugging, test creation and documentation. I was responsible for understanding the problem statement, planning the project features, defining the requirements, guiding the implementation, integrating the components, testing the application, identifying issues and verifying the results. I also reviewed the generated code and worked through the deployment process to bring the project together.
