@@ -1,10 +1,21 @@
 # Twiggy Genie
-Order food from any AI assistant over MCP. Commerce API, remote MCP server and the Genie web agent (FastAPI, PostgreSQL, React).
 
-**Live app:** not deployed yet.
+Order food on the web, by talking to Genie, or from any MCP client.
+
+- Website: https://twiggy-ai-assistance-for-food-ordering.pages.dev
+- API: https://twiggy-ai-assistance-for-food-ordering.onrender.com
+- MCP: https://twiggy-ai-assistance-for-food-ordering.onrender.com/mcp
+
+The backend runs on a free plan. After an idle spell the first request can take about a minute.
+
+## Test login
+Email `demo@twiggy.app`, password `demo12345` (public demo account).
+
+## Built with
+React, TypeScript, Vite and Tailwind. FastAPI, SQLAlchemy and PostgreSQL. The official MCP Python SDK. Groq for the model. Cloudflare Pages, Render and Neon.
 
 ## Setup (Windows PowerShell)
-Needs Python 3.12, Node 24 LTS, PostgreSQL 17. Copy `.env.example` to `.env`, then add `GROQ_API_KEY`.
+Needs Python 3.12, Node 24 and PostgreSQL 17. Create a database called `twiggy`, copy `.env.example` to `.env`, then add `DATABASE_URL` and `GROQ_API_KEY`.
 
     py -3.12 -m venv .venv
     .\.venv\Scripts\python -m pip install -r backend\requirements.txt
@@ -13,29 +24,25 @@ Needs Python 3.12, Node 24 LTS, PostgreSQL 17. Copy `.env.example` to `.env`, th
     ..\.venv\Scripts\python ..\scripts\seed.py
     ..\.venv\Scripts\python -m uvicorn app.main:app --reload
 
-Second terminal: `cd frontend; npm install; npm run dev`, then open http://localhost:5173.
+In a second terminal: `cd frontend`, `npm.cmd install`, `npm.cmd run dev`, then open http://localhost:5173.
 
-| Variable | Meaning |
-|---|---|
-| DATABASE_URL | PostgreSQL or Neon connection string |
-| GROQ_API_KEY | LLM key |
-| GROQ_MODEL, GROQ_FALLBACK_MODEL | Optional model override |
-
-## Test token and MCP
+## Get a test token
+    $api = "https://twiggy-ai-assistance-for-food-ordering.onrender.com"
     $body = '{"profile":{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}}'
-    Invoke-RestMethod http://127.0.0.1:8000/api/eval/token -Method Post -ContentType application/json -Body $body
+    $t = (Invoke-RestMethod -Method Post "$api/api/eval/token" -ContentType application/json -Body $body).token
 
-Connect an MCP client (Streamable HTTP) to `/mcp` with header `Authorization: Bearer <token>`.
-Test login: `demo@twiggy.app` / `demo12345` (public demo account, created by the seed script).
-Automated client check: `python scripts/mcp_check.py`. MCP Inspector: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP, URL `/mcp`, same header.
+Diet is `veg`, `jain`, `eggetarian` or `nonveg`.
 
-Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order` (needs the confirmation id), `track_order`, `cancel_order`.
+## Use it over MCP
+Streamable HTTP with the header `Authorization: Bearer <token>`.
 
-## Tests and evaluation
-    cd backend; python -m pytest -q
-    python scripts/evals.py --limit 25
+    npx @modelcontextprotocol/inspector --cli "$api/mcp" --transport http --header "Authorization: Bearer $t" --method tools/list
 
-Results are written to `docs/eval_results.md` and copied below by the script.
+Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order.
+
+## Tests and evals
+    cd backend; ..\.venv\Scripts\python -m pytest -q
+    cd ..; .\.venv\Scripts\python scripts\evals.py --limit 25 --pause 30
 
 <!-- evals -->
 Run 27 Dec 2026 13:11 on 32 intents.
@@ -49,13 +56,25 @@ Run 27 Dec 2026 13:11 on 32 intents.
 Full table: docs/eval_results.md
 <!-- /evals -->
 
-## Feature status
-- Working locally: sign up and log in, search and filters, ETA, cart, orders, tracking, cancellation, MCP, Genie, guardrails.
-- Bonus: voice, Hinglish and Indian languages (quality depends on model and browser voices).
-- Group ordering by shared link, also through Genie. Streaming replies and a live cart in the chat.
-- Not built: multiple saved addresses, weather suggestions.
+## Features
+| Feature | Status |
+|---|---|
+| Signup, login, profile, one delivery address | Working |
+| Search, menus, cart, ordering, tracking, cancel with reason | Working |
+| MCP server with eight tools | Working |
+| Genie chat with visible tool steps and live cart | Working |
+| Allergy, diet and confirmation rules in code | Working |
+| Favourites and past-order suggestions | Working |
+| Voice and Indian languages (bonus) | Depends on browser and microphone |
+| Group orders by shared link (bonus) | Working |
+| Time-of-day suggestions (bonus) | Basic: the time is given to the model |
+| Weather suggestions, wake word, several saved addresses | Not built |
+
+## Limits
+- Order status is simulated from the time the order was placed.
+- The free model has daily and per-minute limits.
+- Delivery time is an estimate from the city centre.
+- Photos are from Wikimedia Commons and only illustrate. They are not of the listed restaurants. See `/image_credits.json` and `/photos/credits.html`.
 
 ## AI usage log
-Built with Claude (Anthropic): planning, code, tests and debugging. I ran and checked it on my machine.
-
-Food photos are illustrations; see `frontend/public/photos/credits.html`.
+Claude (Anthropic) wrote much of the code, the tests and these documents, and helped with debugging and deployment steps. I chose the features and design, ran and tested the app, reported bugs and deployed it.

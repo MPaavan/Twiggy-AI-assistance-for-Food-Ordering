@@ -1,0 +1,866 @@
+{
+  "restaurants:R001": {
+    "name": "Chaat Hub 1",
+    "file": "restaurants/r001.jpg",
+    "source_title": "File:Dining District, Al Ghurair Center ^1 - Flickr - Abubakr Saeed.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Dining_District,_Al_Ghurair_Center_%5E1_-_Flickr_-_Abubakr_Saeed.jpg",
+    "author": "Abubakr Saeed",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "restaurants:R002": {
+    "name": "Dosa Express 2",
+    "file": "restaurants/r002.jpg",
+    "source_title": "File:Bank of Australasia Interior, Ipswich, Queensland 6750-2.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Bank_of_Australasia_Interior,_Ipswich,_Queensland_6750-2.jpg",
+    "author": "Jack Bain",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "restaurants:R003": {
+    "name": "Royal Point 3",
+    "file": "restaurants/r003.jpg",
+    "source_title": "File:BJ 北京 Tour Beijing 嵗吉府餐廳 restaurant Chinese interior Ceiling Lamp Lantern Aug-2010.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BJ_%E5%8C%97%E4%BA%AC_Tour_Beijing_%E5%B5%97%E5%90%89%E5%BA%9C%E9%A4%90%E5%BB%B3_restaurant_Chinese_interior_Ceiling_Lamp_Lantern_Aug-2010.JPG",
+    "author": "Borra Jiangs",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R004": {
+    "name": "Royal Corner 4",
+    "file": "restaurants/r004.jpg",
+    "source_title": "File:Short rib biryani, Oasis Hotel and Guest House, Voi, 2025 (01).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Short_rib_biryani,_Oasis_Hotel_and_Guest_House,_Voi,_2025_(01).jpg",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R005": {
+    "name": "Tadka Junction 5",
+    "file": "restaurants/r005.jpg",
+    "source_title": "File:HK Sheung Wan Jervois Street Fast Food restaurant interior TV news counter ceiling Aug-2012.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_Sheung_Wan_Jervois_Street_Fast_Food_restaurant_interior_TV_news_counter_ceiling_Aug-2012.JPG",
+    "author": "Sso0222Wcafes",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R007": {
+    "name": "Dosa Junction 7",
+    "file": "restaurants/r007.jpg",
+    "source_title": "File:Buffet lunch at restaurant Everest Dine in August.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Buffet_lunch_at_restaurant_Everest_Dine_in_August.jpg",
+    "author": "JIP",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R008": {
+    "name": "Dosa Cafe 8",
+    "file": "restaurants/r008.jpg",
+    "source_title": "File:HK Yau Ma Tei 廟衙 夜市 攤販 Temple Street night 36 food restaurant interior Apr-2013.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_Yau_Ma_Tei_%E5%BB%9F%E8%A1%99_%E5%A4%9C%E5%B8%82_%E6%94%A4%E8%B2%A9_Temple_Street_night_36_food_restaurant_interior_Apr-2013.JPG",
+    "author": "Marim68821",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R011": {
+    "name": "Desi Darbar 11",
+    "file": "restaurants/r011.jpg",
+    "source_title": "File:HK Central City Hall lower block Chinese restaurant interior Oct-2012.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_Central_City_Hall_lower_block_Chinese_restaurant_interior_Oct-2012.jpg",
+    "author": "Coffaemaloo",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R012": {
+    "name": "Desi House 12",
+    "file": "restaurants/r012.jpg",
+    "source_title": "File:BiryaniHouseUganda Restaurant in Kampala 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BiryaniHouseUganda_Restaurant_in_Kampala_01.jpg",
+    "author": "BiryaniHouseUganda",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R013": {
+    "name": "Spice Junction 13",
+    "file": "restaurants/r013.jpg",
+    "source_title": "File:HK 觀塘 Kwun Tong Tsun Yip Street 家樂快餐 Ka Lok Restaurant interior food shop Lunch November 2018 SSG 08.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_%E8%A7%80%E5%A1%98_Kwun_Tong_Tsun_Yip_Street_%E5%AE%B6%E6%A8%82%E5%BF%AB%E9%A4%90_Ka_Lok_Restaurant_interior_food_shop_Lunch_November_2018_SSG_08.jpg",
+    "author": "Lruyue ho mota",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R016": {
+    "name": "Spice Kitchen 16",
+    "file": "restaurants/r016.jpg",
+    "source_title": "File:Chinatown Lai Lai Hotel 來來大酒店 Seafood Restaurant dining 29 January 2025 PhilippinesC.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Chinatown_Lai_Lai_Hotel_%E4%BE%86%E4%BE%86%E5%A4%A7%E9%85%92%E5%BA%97_Seafood_Restaurant_dining_29_January_2025_PhilippinesC.jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R019": {
+    "name": "Royal Co 19",
+    "file": "restaurants/r019.jpg",
+    "source_title": "File:Interior, Chinese Restaurant, Dupont Street, Chinatown, California (NYPL b11707328-G89F406 019F).tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior,_Chinese_Restaurant,_Dupont_Street,_Chinatown,_California_(NYPL_b11707328-G89F406_019F).tiff",
+    "author": "Scan by NYPL",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R020": {
+    "name": "Green House 20",
+    "file": "restaurants/r020.jpg",
+    "source_title": "File:BiryaniHouseUganda Restaurant in Kampala.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BiryaniHouseUganda_Restaurant_in_Kampala.jpg",
+    "author": "BiryaniHouseUganda",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R021": {
+    "name": "Dosa Cafe 21",
+    "file": "restaurants/r021.jpg",
+    "source_title": "File:HK 觀塘 Kwun Tong Tsun Yip Street 家樂快餐 Ka Lok Restaurant interior food shop Lunch November 2018 SSG 10.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_%E8%A7%80%E5%A1%98_Kwun_Tong_Tsun_Yip_Street_%E5%AE%B6%E6%A8%82%E5%BF%AB%E9%A4%90_Ka_Lok_Restaurant_interior_food_shop_Lunch_November_2018_SSG_10.jpg",
+    "author": "Lruyue ho mota",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R022": {
+    "name": "Tiffin Express 22",
+    "file": "restaurants/r022.jpg",
+    "source_title": "File:K CWB 銅鑼灣廣場 Causeway Bay Plaza 太湖海鮮城 Tai Woo Seafood Restaurant interior n visitors Jan 2017 Lnv2 02.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:K_CWB_%E9%8A%85%E9%91%BC%E7%81%A3%E5%BB%A3%E5%A0%B4_Causeway_Bay_Plaza_%E5%A4%AA%E6%B9%96%E6%B5%B7%E9%AE%AE%E5%9F%8E_Tai_Woo_Seafood_Restaurant_interior_n_visitors_Jan_2017_Lnv2_02.jpg",
+    "author": "Loochanguemikar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R023": {
+    "name": "Chaat Point 23",
+    "file": "restaurants/r023.jpg",
+    "source_title": "File:Desserts price list display on white tiled wall with CCTV camera, Chicken Cottage restaurant interior, Chatham, Kent, England.png",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Desserts_price_list_display_on_white_tiled_wall_with_CCTV_camera,_Chicken_Cottage_restaurant_interior,_Chatham,_Kent,_England.png",
+    "author": "OathOn",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R026": {
+    "name": "Urban Co 26",
+    "file": "restaurants/r026.jpg",
+    "source_title": "File:Badi Murchi fine Indian dining - geograph.org.uk - 5239904.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Badi_Murchi_fine_Indian_dining_-_geograph.org.uk_-_5239904.jpg",
+    "author": "Peter Facey",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "restaurants:R027": {
+    "name": "Sweet House 27",
+    "file": "restaurants/r027.jpg",
+    "source_title": "File:Interior, Chinese Restaurant, Dupont Street, Chinatown, California (NYPL b11707328-G89F406 019B).tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior,_Chinese_Restaurant,_Dupont_Street,_Chinatown,_California_(NYPL_b11707328-G89F406_019B).tiff",
+    "author": "Scan by NYPL",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R028": {
+    "name": "Urban Express 28",
+    "file": "restaurants/r028.jpg",
+    "source_title": "File:BiryaniHouseUganda Restaurant in Kampala 03.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BiryaniHouseUganda_Restaurant_in_Kampala_03.jpg",
+    "author": "BiryaniHouseUganda",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R031": {
+    "name": "Biryani Express 31",
+    "file": "restaurants/r031.jpg",
+    "source_title": "File:Dessert at Bar and Restaurant Jailbird in Hotel Katajanokka C IMG 8762.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Dessert_at_Bar_and_Restaurant_Jailbird_in_Hotel_Katajanokka_C_IMG_8762.JPG",
+    "author": "Anneli Salo",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R032": {
+    "name": "Dosa Point 32",
+    "file": "restaurants/r032.jpg",
+    "source_title": "File:HK Aberdeen Carnival Seafood Restaurant ceiling lamps interior Sept-2012.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_Aberdeen_Carnival_Seafood_Restaurant_ceiling_lamps_interior_Sept-2012.jpg",
+    "author": "Lioncshuang",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R033": {
+    "name": "Tadka Express 33",
+    "file": "restaurants/r033.jpg",
+    "source_title": "File:Daisy Pino, an Acoma girl, during on-the-job training at Brown's Cafe, Albuquerque, New Mexico, 04-18-1951 - NARA - 519153.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Daisy_Pino,_an_Acoma_girl,_during_on-the-job_training_at_Brown%27s_Cafe,_Albuquerque,_New_Mexico,_04-18-1951_-_NARA_-_519153.jpg",
+    "author": "Unknown author Unknown author or not provided",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R035": {
+    "name": "Dosa Point 35",
+    "file": "restaurants/r035.jpg",
+    "source_title": "File:Interior, Chinese Restaurant, S.F (NYPL b11707328-G89F406 025F).tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior,_Chinese_Restaurant,_S.F_(NYPL_b11707328-G89F406_025F).tiff",
+    "author": "Scan by NYPL",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R036": {
+    "name": "Sweet Kitchen 36",
+    "file": "restaurants/r036.jpg",
+    "source_title": "File:BiryaniHouseUganda Restaurant in Kampala 04.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BiryaniHouseUganda_Restaurant_in_Kampala_04.jpg",
+    "author": "BiryaniHouseUganda",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R037": {
+    "name": "Urban Co 37",
+    "file": "restaurants/r037.jpg",
+    "source_title": "File:HK 西環 Sai Ying Pun 皇后大道西 292-298 Queen's Road West 八達大廈 Federal Building shop 正街 Centre Street 大快活 Fairwood Restaurant interior October 2019 SS2 06.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E8%A5%BF_292-298_Queen%27s_Road_West_%E5%85%AB%E9%81%94%E5%A4%A7%E5%BB%88_Federal_Building_shop_%E6%AD%A3%E8%A1%97_Centre_Street_%E5%A4%A7%E5%BF%AB%E6%B4%BB_Fairwood_Restaurant_interior_October_2019_SS2_06.jpg",
+    "author": "Kuiu CHORWA zHON 30eR",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R039": {
+    "name": "Sweet Kitchen 39",
+    "file": "restaurants/r039.jpg",
+    "source_title": "File:Interior - Lake House Restaurant, Daylesford.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_-_Lake_House_Restaurant,_Daylesford.jpg",
+    "author": "Alpha",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "restaurants:R040": {
+    "name": "Sweet Express 40",
+    "file": "restaurants/r040.jpg",
+    "source_title": "File:K CWB 銅鑼灣廣場 Causeway Bay Plaza 太湖海鮮城 Tai Woo Seafood Restaurant interior lamps 水晶燈 Jan 2017 Lnv2 03.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:K_CWB_%E9%8A%85%E9%91%BC%E7%81%A3%E5%BB%A3%E5%A0%B4_Causeway_Bay_Plaza_%E5%A4%AA%E6%B9%96%E6%B5%B7%E9%AE%AE%E5%9F%8E_Tai_Woo_Seafood_Restaurant_interior_lamps_%E6%B0%B4%E6%99%B6%E7%87%88_Jan_2017_Lnv2_03.jpg",
+    "author": "Loochanguemikar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R044": {
+    "name": "Chaat Corner 44",
+    "file": "restaurants/r044.jpg",
+    "source_title": "File:Mumbai Biryani - Hotel Ibis, Navi Mumbai - Maharashtra- 004.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Biryani_-_Hotel_Ibis,_Navi_Mumbai_-_Maharashtra-_004.jpg",
+    "author": "Hirapriya",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R045": {
+    "name": "Chaat Corner 45",
+    "file": "restaurants/r045.jpg",
+    "source_title": "File:HK 西環 Sai Ying Pun 皇后大道西 292-298 Queen's Road West 八達大廈 Federal Building shop 正街 Centre Street 大快活 Fairwood Restaurant interior October 2019 SS2 07.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E8%A5%BF_292-298_Queen%27s_Road_West_%E5%85%AB%E9%81%94%E5%A4%A7%E5%BB%88_Federal_Building_shop_%E6%AD%A3%E8%A1%97_Centre_Street_%E5%A4%A7%E5%BF%AB%E6%B4%BB_Fairwood_Restaurant_interior_October_2019_SS2_07.jpg",
+    "author": "Kuiu CHORWA zHON 30eR",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R047": {
+    "name": "Coastal Point 47",
+    "file": "restaurants/r047.jpg",
+    "source_title": "File:Mud Pie Vegetarian Restaurant Menu - DPLA - aeeed0aee774fdc1d2ce9c8d723600c4 (page 2).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mud_Pie_Vegetarian_Restaurant_Menu_-_DPLA_-_aeeed0aee774fdc1d2ce9c8d723600c4_(page_2).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R048": {
+    "name": "Chaat House 48",
+    "file": "restaurants/r048.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior January 2021 SS2 03.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_January_2021_SS2_03.jpg",
+    "author": "Goafomk Migoa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R050": {
+    "name": "Spice Point 50",
+    "file": "restaurants/r050.jpg",
+    "source_title": "File:HK TKO 將軍澳 Tseung Kwan O 唐德街 Tong Tak Street 將軍澳中心 Park Central shop 大快活 Fairwood Fast Food Restaurant interior furniture table n chairs November 2019 SS2 02.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_TKO_%E5%B0%87%E8%BB%8D%E6%BE%B3_Tseung_Kwan_O_%E5%94%90%E5%BE%B7%E8%A1%97_Tong_Tak_Street_%E5%B0%87%E8%BB%8D%E6%BE%B3%E4%B8%AD%E5%BF%83_Park_Central_shop_%E5%A4%A7%E5%BF%AB%E6%B4%BB_Fairwood_Fast_Food_Restaurant_interior_furniture_table_n_chairs_November_2019_SS2_02.jpg",
+    "author": "GBCL22003",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R051": {
+    "name": "Dosa Junction 51",
+    "file": "restaurants/r051.jpg",
+    "source_title": "File:Interior, Chinese Restaurant, S.F (NYPL b11707328-G89F406 025B).tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior,_Chinese_Restaurant,_S.F_(NYPL_b11707328-G89F406_025B).tiff",
+    "author": "Scan by NYPL",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R053": {
+    "name": "Dosa Cafe 53",
+    "file": "restaurants/r053.jpg",
+    "source_title": "File:HK TKO 將軍澳 Tseung Kwan O 唐德街 Tong Tak Street 將軍澳中心 Park Central shop 大快活 Fairwood Fast Food Restaurant interior furniture table n chairs November 2019 SS2 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_TKO_%E5%B0%87%E8%BB%8D%E6%BE%B3_Tseung_Kwan_O_%E5%94%90%E5%BE%B7%E8%A1%97_Tong_Tak_Street_%E5%B0%87%E8%BB%8D%E6%BE%B3%E4%B8%AD%E5%BF%83_Park_Central_shop_%E5%A4%A7%E5%BF%AB%E6%B4%BB_Fairwood_Fast_Food_Restaurant_interior_furniture_table_n_chairs_November_2019_SS2_01.jpg",
+    "author": "GBCL22003",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R055": {
+    "name": "Desi Cafe 55",
+    "file": "restaurants/r055.jpg",
+    "source_title": "File:Mud Pie Vegetarian Restaurant Menu - DPLA - aeeed0aee774fdc1d2ce9c8d723600c4 (page 4).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mud_Pie_Vegetarian_Restaurant_Menu_-_DPLA_-_aeeed0aee774fdc1d2ce9c8d723600c4_(page_4).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R056": {
+    "name": "Tadka Cafe 56",
+    "file": "restaurants/r056.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior January 2021 SS2 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_January_2021_SS2_01.jpg",
+    "author": "Goafomk Migoa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R059": {
+    "name": "Grill Cafe 59",
+    "file": "restaurants/r059.jpg",
+    "source_title": "File:Interior, Chinese Restaurant, S.F (NYPL b11707328-G89F406 026F).tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior,_Chinese_Restaurant,_S.F_(NYPL_b11707328-G89F406_026F).tiff",
+    "author": "Scan by NYPL",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R061": {
+    "name": "Royal Darbar 61",
+    "file": "restaurants/r061.jpg",
+    "source_title": "File:Dining room of Tony Faust's Restaurant at the northeast corner of Broadway and Elm Street.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Dining_room_of_Tony_Faust%27s_Restaurant_at_the_northeast_corner_of_Broadway_and_Elm_Street.jpg",
+    "author": "Emil Boehl",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R063": {
+    "name": "Tiffin Darbar 63",
+    "file": "restaurants/r063.jpg",
+    "source_title": "File:Mud Pie Vegetarian Restaurant Menu - DPLA - aeeed0aee774fdc1d2ce9c8d723600c4 (page 8).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mud_Pie_Vegetarian_Restaurant_Menu_-_DPLA_-_aeeed0aee774fdc1d2ce9c8d723600c4_(page_8).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R067": {
+    "name": "Dragon Hub 67",
+    "file": "restaurants/r067.jpg",
+    "source_title": "File:Interior view of Chinese Restaurant, San Francisco (NBY 422787).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_view_of_Chinese_Restaurant,_San_Francisco_(NBY_422787).jpg",
+    "author": "Unknown author Unknown author",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R069": {
+    "name": "Dragon Kitchen 69",
+    "file": "restaurants/r069.jpg",
+    "source_title": "File:HK 觀塘 Kwun Tong 宜安街 Yee On Street 致昌大廈 Che Cheong Building shop 蛇王娟 Snake She King Kuen Restaurant food menu on wall November 2018 SSG 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_%E8%A7%80%E5%A1%98_Kwun_Tong_%E5%AE%9C%E5%AE%89%E8%A1%97_Yee_On_Street_%E8%87%B4%E6%98%8C%E5%A4%A7%E5%BB%88_Che_Cheong_Building_shop_%E8%9B%87%E7%8E%8B%E5%A8%9F_Snake_She_King_Kuen_Restaurant_food_menu_on_wall_November_2018_SSG_01.jpg",
+    "author": "Talaigee La danie",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R072": {
+    "name": "Biryani Cafe 72",
+    "file": "restaurants/r072.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior January 2021 SS2 02.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_January_2021_SS2_02.jpg",
+    "author": "Goafomk Migoa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R075": {
+    "name": "Coastal Corner 75",
+    "file": "restaurants/r075.jpg",
+    "source_title": "File:Interior decoration of a chinese restaurant in Dhaka.jpeg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_decoration_of_a_chinese_restaurant_in_Dhaka.jpeg",
+    "author": "Salim_Khandoker",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "restaurants:R077": {
+    "name": "Green Cafe 77",
+    "file": "restaurants/r077.jpg",
+    "source_title": "File:Master Bao - Taiwanese street food restaurant in Westfield London.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Master_Bao_-_Taiwanese_street_food_restaurant_in_Westfield_London.jpg",
+    "author": "Heeheemalu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R079": {
+    "name": "Spice Kitchen 79",
+    "file": "restaurants/r079.jpg",
+    "source_title": "File:First Class Dining Saloon on the 'Aquitania' (1914) RMG G10836.tiff",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:First_Class_Dining_Saloon_on_the_%27Aquitania%27_(1914)_RMG_G10836.tiff",
+    "author": "Bedford Lemere & Co",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R080": {
+    "name": "Sweet Point 80",
+    "file": "restaurants/r080.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior January 2021 SS2 04.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_January_2021_SS2_04.jpg",
+    "author": "Goafomk Migoa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R083": {
+    "name": "Dragon Point 83",
+    "file": "restaurants/r083.jpg",
+    "source_title": "File:Interior of a Chinese restaurant in Kolkata.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_of_a_Chinese_restaurant_in_Kolkata.jpg",
+    "author": "Kritzolina",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R087": {
+    "name": "Dosa Co 87",
+    "file": "restaurants/r087.jpg",
+    "source_title": "File:Colonial Dining Room Menu - DPLA - 9273745949abf8e2262443e0d4277c8e (page 1).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Colonial_Dining_Room_Menu_-_DPLA_-_9273745949abf8e2262443e0d4277c8e_(page_1).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R088": {
+    "name": "Masala Express 88",
+    "file": "restaurants/r088.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun Kwan Yick Building 名星海鮮酒家 Star Seafood Restaurant interior August 2021 SS2 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_Kwan_Yick_Building_%E5%90%8D%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_August_2021_SS2_01.jpg",
+    "author": "Fausiqa MSO RRPOA",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R091": {
+    "name": "Sweet Junction 91",
+    "file": "restaurants/r091.jpg",
+    "source_title": "File:Interior of Chinese restaurant, Kingston, Australian Capital Territory, December 2016.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_of_Chinese_restaurant,_Kingston,_Australian_Capital_Territory,_December_2016.jpg",
+    "author": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R092": {
+    "name": "Chaat Darbar 92",
+    "file": "restaurants/r092.jpg",
+    "source_title": "File:Interior Chinese restaurant, Jackson St., San Francisco - 2008-0999 (cropped).tif",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_Chinese_restaurant,_Jackson_St.,_San_Francisco_-_2008-0999_(cropped).tif",
+    "author": "Carleton Watkins",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R093": {
+    "name": "Biryani Express 93",
+    "file": "restaurants/r093.jpg",
+    "source_title": "File:Interior of Mowgli Street Food, Cardiff.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Interior_of_Mowgli_Street_Food,_Cardiff.jpg",
+    "author": "Haydn Blackey",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R095": {
+    "name": "Urban Express 95",
+    "file": "restaurants/r095.jpg",
+    "source_title": "File:Colonial Dining Room Menu - DPLA - 9273745949abf8e2262443e0d4277c8e (page 2).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Colonial_Dining_Room_Menu_-_DPLA_-_9273745949abf8e2262443e0d4277c8e_(page_2).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R096": {
+    "name": "Biryani Hub 96",
+    "file": "restaurants/r096.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior August 2021 SS2 03.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_August_2021_SS2_03.jpg",
+    "author": "Yopaism Lowiam",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R099": {
+    "name": "Coastal Co 99",
+    "file": "restaurants/r099.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior August 2021 SS2 02.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_August_2021_SS2_02.jpg",
+    "author": "Yopaism Lowiam",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R101": {
+    "name": "Dosa Darbar 101",
+    "file": "restaurants/r101.jpg",
+    "source_title": "File:Street Dining Lesehan in Kebayoran Baru, Jakarta.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Street_Dining_Lesehan_in_Kebayoran_Baru,_Jakarta.jpg",
+    "author": "tania_huiny",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "restaurants:R103": {
+    "name": "Green Cafe 103",
+    "file": "restaurants/r103.jpg",
+    "source_title": "File:Colonial Dining Room Menu - DPLA - 9273745949abf8e2262443e0d4277c8e (page 3).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Colonial_Dining_Room_Menu_-_DPLA_-_9273745949abf8e2262443e0d4277c8e_(page_3).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R104": {
+    "name": "Chaat Express 104",
+    "file": "restaurants/r104.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant interior August 2021 SS2 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_interior_August_2021_SS2_01.jpg",
+    "author": "Yopaism Lowiam",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R107": {
+    "name": "Masala Express 107",
+    "file": "restaurants/r107.jpg",
+    "source_title": "File:Green Tea Chinese Restaurant, New Orleans, interior December 2023 - 1.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Green_Tea_Chinese_Restaurant,_New_Orleans,_interior_December_2023_-_1.jpg",
+    "author": "Infrogmation of New Orleans",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "restaurants:R109": {
+    "name": "Urban Junction 109",
+    "file": "restaurants/r109.jpg",
+    "source_title": "File:Excellent food, Roman Inn, dining room and cocktail bar, 46 North Park Street, Madison, Wisconsin (80004).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Excellent_food,_Roman_Inn,_dining_room_and_cocktail_bar,_46_North_Park_Street,_Madison,_Wisconsin_(80004).jpg",
+    "author": "J. A. Fagan Publishing Co., Madison, Wis.",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R111": {
+    "name": "Sweet Co 111",
+    "file": "restaurants/r111.jpg",
+    "source_title": "File:Colonial Dining Room Menu - DPLA - b15bf2d8e24021c8b88ccb7594daa36c (page 1).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Colonial_Dining_Room_Menu_-_DPLA_-_b15bf2d8e24021c8b88ccb7594daa36c_(page_1).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R112": {
+    "name": "Coastal Corner 112",
+    "file": "restaurants/r112.jpg",
+    "source_title": "File:HK SYP 西營盤 Sai Ying Pun 明星海鮮酒家 Star Seafood Restaurant room interior August 2021 SS2.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E6%98%8E%E6%98%9F%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6_Star_Seafood_Restaurant_room_interior_August_2021_SS2.jpg",
+    "author": "Yopaism Lowiam",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "restaurants:R115": {
+    "name": "Urban Point 115",
+    "file": "restaurants/r115.jpg",
+    "source_title": "File:Green Tea Chinese Restaurant, New Orleans, interior December 2023 - 2.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Green_Tea_Chinese_Restaurant,_New_Orleans,_interior_December_2023_-_2.jpg",
+    "author": "Infrogmation of New Orleans",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "restaurants:R117": {
+    "name": "Dragon Corner 117",
+    "file": "restaurants/r117.jpg",
+    "source_title": "File:JP 沖繩 Okinawa Hewitt Resort 那霸 Naha Okinawa Hotel 自助早餐 breakfast buffet food restaurant interior February 2026 N13P 01.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:JP_%E6%B2%96%E7%B9%A9_Okinawa_Hewitt_Resort_%E9%82%A3%E9%9C%B8_Naha_Okinawa_Hotel_%E8%87%AA%E5%8A%A9%E6%97%A9%E9%A4%90_breakfast_buffet_food_restaurant_interior_February_2026_N13P_01.jpg",
+    "author": "NORTLAUKAU 26088 JP",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "restaurants:R119": {
+    "name": "Urban Kitchen 119",
+    "file": "restaurants/r119.jpg",
+    "source_title": "File:Colonial Dining Room Menu - DPLA - b15bf2d8e24021c8b88ccb7594daa36c (page 2).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Colonial_Dining_Room_Menu_-_DPLA_-_b15bf2d8e24021c8b88ccb7594daa36c_(page_2).jpg",
+    "author": "Not stated in Commons metadata",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "restaurants:R120": {
+    "name": "Urban Point 120",
+    "file": "restaurants/r120.jpg",
+    "source_title": "File:Green Tea Chinese Restaurant, New Orleans, interior December 2023 - 3.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Green_Tea_Chinese_Restaurant,_New_Orleans,_interior_December_2023_-_3.jpg",
+    "author": "Infrogmation of New Orleans",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Aloo Paratha": {
+    "name": "Aloo Paratha",
+    "file": "dishes/aloo-paratha.jpg",
+    "source_title": "File:Aloo Paratha North Indian.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Aloo_Paratha_North_Indian.jpg",
+    "author": "No machine-readable author provided. Onef9day assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "dishes:Bhel Puri": {
+    "name": "Bhel Puri",
+    "file": "dishes/bhel-puri.jpg",
+    "source_title": "File:Bhel Puri at Juhu Beach.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Bhel_Puri_at_Juhu_Beach.jpg",
+    "author": "Rakesh Krishna Kumar",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Butter Chicken": {
+    "name": "Butter Chicken",
+    "file": "dishes/butter-chicken.jpg",
+    "source_title": "File:Butter Chicken with Naan.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_with_Naan.JPG",
+    "author": "Hubie",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "dishes:Chilli Paneer": {
+    "name": "Chilli Paneer",
+    "file": "dishes/chilli-paneer.jpg",
+    "source_title": "File:Paneer Chilli.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Paneer_Chilli.jpg",
+    "author": "Ramesh NG",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Chocolate Brownie": {
+    "name": "Chocolate Brownie",
+    "file": "dishes/chocolate-brownie.jpg",
+    "source_title": "File:Whiskey Chocolate Cake brownie slices.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Whiskey_Chocolate_Cake_brownie_slices.jpg",
+    "author": "FotoosVanRobin",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Chole Bhature": {
+    "name": "Chole Bhature",
+    "file": "dishes/chole-bhature.jpg",
+    "source_title": "File:Shot of chole from chole-bhature.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Shot_of_chole_from_chole-bhature.jpg",
+    "author": "Aastha i am",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Crab Masala": {
+    "name": "Crab Masala",
+    "file": "dishes/crab-masala.jpg",
+    "source_title": "File:Crab Masala (Steamed).JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Crab_Masala_(Steamed).JPG",
+    "author": "Rajesh040572",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Dal Makhani": {
+    "name": "Dal Makhani",
+    "file": "dishes/dal-makhani.jpg",
+    "source_title": "File:Dal Makhani.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Dal_Makhani.jpg",
+    "author": "Charles Haynes",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Egg Biryani": {
+    "name": "Egg Biryani",
+    "file": "dishes/egg-biryani.jpg",
+    "source_title": "File:Spicy Egg Biryani.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Spicy_Egg_Biryani.jpg",
+    "author": "DreamyFlutura11",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Fish Fry": {
+    "name": "Fish Fry",
+    "file": "dishes/fish-fry.jpg",
+    "source_title": "File:Fish Fry Marina Beach Chennai.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Fish_Fry_Marina_Beach_Chennai.jpg",
+    "author": "Sivahari",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Gulab Jamun": {
+    "name": "Gulab Jamun",
+    "file": "dishes/gulab-jamun.jpg",
+    "source_title": "File:Gulab jamun (Lav).JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Gulab_jamun_(Lav).JPG",
+    "author": "Tamorlan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "dishes:Idli Sambar": {
+    "name": "Idli Sambar",
+    "file": "dishes/idli-sambar.jpg",
+    "source_title": "File:Sambar-idli.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Sambar-idli.jpg",
+    "author": "Mowglee",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "dishes:Kung Pao Chicken": {
+    "name": "Kung Pao Chicken",
+    "file": "dishes/kung-pao-chicken.jpg",
+    "source_title": "File:Kung Pao chicken (western version) -1.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Kung_Pao_chicken_(western_version)_-1.jpg",
+    "author": "Alexander Marks ( aomarks )",
+    "license": "Public domain",
+    "license_url": ""
+  },
+  "dishes:Lemon Rice": {
+    "name": "Lemon Rice",
+    "file": "dishes/lemon-rice.jpg",
+    "source_title": "File:Lemon rice and bhajiya.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Lemon_rice_and_bhajiya.JPG",
+    "author": "Akankshyap18",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Masala Dosa": {
+    "name": "Masala Dosa",
+    "file": "dishes/masala-dosa.jpg",
+    "source_title": "File:Masala dosa with ghee and chutney.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Masala_dosa_with_ghee_and_chutney.jpg",
+    "author": "Sharath Prasad",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Medu Vada": {
+    "name": "Medu Vada",
+    "file": "dishes/medu-vada.jpg",
+    "source_title": "File:Medu Vada.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Medu_Vada.JPG",
+    "author": "Lubnakarim06",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Mutton Biryani": {
+    "name": "Mutton Biryani",
+    "file": "dishes/mutton-biryani.jpg",
+    "source_title": "File:Mutton Biryani.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mutton_Biryani.jpg",
+    "author": "Number55",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "dishes:Mysore Masala Dosa": {
+    "name": "Mysore Masala Dosa",
+    "file": "dishes/mysore-masala-dosa.jpg",
+    "source_title": "File:Mysore Masala Dosa.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mysore_Masala_Dosa.jpg",
+    "author": "Arjunm101",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "dishes:Paneer Butter Masala": {
+    "name": "Paneer Butter Masala",
+    "file": "dishes/paneer-butter-masala.jpg",
+    "source_title": "File:Paneer butter masala.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Paneer_butter_masala.jpg",
+    "author": "Ajay Amirth",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Paneer Tikka Salad": {
+    "name": "Paneer Tikka Salad",
+    "file": "dishes/paneer-tikka-salad.jpg",
+    "source_title": "File:Indigo Delhi to Dibrugarh flight diabetic meal - Paneer tikka and salad.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Indigo_Delhi_to_Dibrugarh_flight_diabetic_meal_-_Paneer_tikka_and_salad.jpg",
+    "author": "AjayDas",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Quinoa Salad": {
+    "name": "Quinoa Salad",
+    "file": "dishes/quinoa-salad.jpg",
+    "source_title": "File:Quinoa fruit salad.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Quinoa_fruit_salad.jpg",
+    "author": "lenarc",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "dishes:Rava Upma": {
+    "name": "Rava Upma",
+    "file": "dishes/rava-upma.jpg",
+    "source_title": "File:Rava Upma (Suji or Semolina Upma).JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Rava_Upma_(Suji_or_Semolina_Upma).JPG",
+    "author": "Mdsmds0",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Rogan Josh": {
+    "name": "Rogan Josh",
+    "file": "dishes/rogan-josh.jpg",
+    "source_title": "File:Biryani Rice with Goat Masala and Lamb Rogan Josh - Zam Zam (415375255).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Biryani_Rice_with_Goat_Masala_and_Lamb_Rogan_Josh_-_Zam_Zam_(415375255).jpg",
+    "author": "Alpha from Melbourne, Australia",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "dishes:Veg Dum Biryani": {
+    "name": "Veg Dum Biryani",
+    "file": "dishes/veg-dum-biryani.jpg",
+    "source_title": "File:Dum veg biryani by fatima.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Dum_veg_biryani_by_fatima.jpg",
+    "author": "Fatimahope",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Veg Manchurian": {
+    "name": "Veg Manchurian",
+    "file": "dishes/veg-manchurian.jpg",
+    "source_title": "File:Veg manchurian Balls.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Veg_manchurian_Balls.jpg",
+    "author": "Fatimahope",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "dishes:Veg Thali (Coastal)": {
+    "name": "Veg Thali (Coastal)",
+    "file": "dishes/veg-thali-coastal.jpg",
+    "source_title": "File:Non-veg Thali 6009.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Non-veg_Thali_6009.JPG",
+    "author": "Biswarup Ganguly",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "cuisines:Biryani": {
+    "name": "Biryani",
+    "file": "cuisines/biryani.jpg",
+    "source_title": "File:Biryani Rice with Goat Masala and Lamb Rogan Josh - Zam Zam (415375255).jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Biryani_Rice_with_Goat_Masala_and_Lamb_Rogan_Josh_-_Zam_Zam_(415375255).jpg",
+    "author": "Alpha from Melbourne, Australia",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "cuisines:Chinese": {
+    "name": "Chinese",
+    "file": "cuisines/chinese.jpg",
+    "source_title": "File:Chinese Food Safety Poster.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Chinese_Food_Safety_Poster.jpg",
+    "author": "K",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "cuisines:Desserts": {
+    "name": "Desserts",
+    "file": "cuisines/desserts.jpg",
+    "source_title": "File:Desserts of Ege Restaurant.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Desserts_of_Ege_Restaurant.jpg",
+    "author": "E4024",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "cuisines:Healthy": {
+    "name": "Healthy",
+    "file": "cuisines/healthy.jpg",
+    "source_title": "File:Tasty Food Abundance in Healthy Europe.png",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Tasty_Food_Abundance_in_Healthy_Europe.png",
+    "author": "epSos.de",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0"
+  }
+}

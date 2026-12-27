@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { call } from "./services/api";
 import Genie from "./Genie";
+import Photo from "./Photo";
 import Group from "./Group";
 import { AccountMenu, Favourites, Profile } from "./Account";
 import { NONE, Filters, DishCard, Orders, group } from "./Parts";
@@ -12,19 +13,6 @@ const field = "rounded-lg border border-brand/25 bg-white px-3 py-2";
 const card = "rounded-xl bg-white shadow-sm";
 const ALLERGENS = ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"];
 const EMPTY = { items: [] as any[], subtotal: 0 };
-
-// Photos come from scripts/photos.py; the coloured box shows if one is missing.
-const slug = (s: string) => s.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const Photo = ({ name, size = "h-44", first }: { name: string; size?: string; first?: string }) => (
-  <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-black ${size}`}>
-    <img key={first ?? name} className="absolute inset-0 h-full w-full object-cover" alt="" loading="lazy"
-      src={`/photos/${first ?? slug(name)}.jpg`} onError={e => {
-        const img = e.currentTarget;
-        if (first && !img.dataset.tried) { img.dataset.tried = "1"; img.src = `/photos/${slug(name)}.jpg`; }
-        else img.style.display = "none";
-      }} />
-  </span>
-);
 
 export default function App() {
   const [picks, setPicks] = useState<string[] | null>(null);
@@ -128,7 +116,7 @@ export default function App() {
           {alert}
           {menu ? <>
             <button className="justify-self-start text-brand underline" onClick={() => setMenu(null)}>Back to home</button>
-            <Photo name={menu.restaurant.cuisine} size="h-64" />
+            <Photo rid={menu.restaurant.id} name={menu.restaurant.cuisine} size="h-64" />
             <h1 className="text-3xl font-extrabold">{menu.restaurant.name}</h1>
             <p>★ {menu.restaurant.rating} · open {menu.restaurant.open_hours}{!menu.restaurant.is_open && " · Closed now"}</p>
             <div className="grid gap-3 md:grid-cols-2">
@@ -181,7 +169,7 @@ export default function App() {
               {shown.map((r, i) => (
                 <button key={r.id} className={`${card} ${i === 0 ? "sm:col-span-2" : ""} flex flex-col p-2 text-left transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none`}
                   onClick={() => run(async () => { setMenu(await call(`/restaurants/${r.id}/menu`)); scrollTo(0, 0); })}>
-                  <Photo name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"}
+                  <Photo rid={r.id} name={r.cover ?? r.cuisine} size={i === 0 ? "h-64" : "h-44"}
                     first={`place-${([...list].sort((a, b) => a.id.localeCompare(b.id)).findIndex(x => x.id === r.id) % 30) + 1}`} />
                   <span className="mt-2 flex justify-between gap-2 font-bold">{r.name}<span className="h-fit rounded-md bg-amber-300 px-2 text-sm">★ {r.rating}</span></span>
                   {r.matches.length > 0 && <span className="block text-sm text-brand">{r.matches[0].name} · ₹{r.matches[0].price}</span>}
@@ -191,6 +179,7 @@ export default function App() {
             </div>
           </>}
           <a className="text-sm underline opacity-70" href="/photos/credits.html" target="_blank">Photos are illustrations. Credits</a>
+          <a className="text-sm underline opacity-70" href="/image_credits.json" target="_blank">More photo credits</a>
         </section>
         <aside className={tab === "Cart" ? `${card} grid gap-3 p-4` : "hidden"}>
           <h2 className="text-2xl font-bold">Your cart</h2>

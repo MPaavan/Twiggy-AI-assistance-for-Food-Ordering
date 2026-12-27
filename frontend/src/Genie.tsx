@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { call } from "./services/api";
+import Photo from "./Photo";
 import { label } from "./Parts";
 
 const SCRIPTS: [RegExp, string][] = [[/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0900-\u097F]/, "hi-IN"]];
@@ -22,9 +23,10 @@ function speak(text: string, spoken: boolean) {
 export default function Genie({ onChange, onView }: { onChange: (changed: boolean) => void; onView: (view: any) => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [log, setLog] = useState<{ role: string; content: string }[]>([]);
+  const [log, setLog] = useState<{ role: string; content: string; cards?: any[] }[]>([]);
   const [steps, setSteps] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const active = useRef<any>(null);
   const [cart, setCart] = useState<any>({ items: [], subtotal: 0 });
   useEffect(() => {
     if (!open) return;
@@ -86,7 +88,7 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
           else {
             changed = !!event.changed;
             state.current = { pending: event.pending, memory: event.memory };
-            setLog([...messages, { role: "assistant", content: event.reply }]);
+            setLog([...messages, { role: "assistant", content: event.reply, cards: event.cards }]);
             const note = speak(event.reply, spoken);
             if (note) setSteps(s => [...s, note]);
           }
@@ -101,11 +103,13 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
     speechSynthesis.cancel(); // tapping the mic stops Genie talking
     const Recognition = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
     if (!Recognition) return setText("Voice input needs Chrome or Edge");
+    if (active.current) return active.current.stop(); // second tap turns the mic off
     const mic = new Recognition();
+    active.current = mic;
     mic.lang = lang;
     mic.onstart = () => setText("Listening… speak now");
-    mic.onerror = (e: any) => setText(`Mic error: ${e.error}`);
-    mic.onend = () => setText(t => (t.startsWith("Listening") ? "" : t));
+    mic.onerror = (e: any) => setText(["aborted", "no-speech"].includes(e.error) ? "" : `Mic error: ${e.error}`);
+    mic.onend = () => { active.current = null; setText(t => (t.startsWith("Listening") ? "" : t)); };
     mic.onresult = (e: any) => send(e.results[0][0].transcript, true);
     mic.start();
   }
@@ -124,6 +128,14 @@ export default function Genie({ onChange, onView }: { onChange: (changed: boolea
       <div className="flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
         {!log.length && <p className="opacity-70">Try “veg biryani under ₹300” or “kuch meetha chahiye”.</p>}
         {log.map((m, i) => <p key={i} className={`w-fit max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 ${m.role === "user" ? "ml-auto bg-brand text-white" : "bg-mist"}`}>{m.content}</p>)}
+        {!!log.at(-1)?.cards?.length && <div className="grid grid-cols-2 gap-2" aria-label="Suggested dishes">
+          {log.at(-1)!.cards!.map((c: any) => (
+            <button key={c.id} type="button" className="rounded-xl border border-brand/20 p-1 text-left text-xs" onClick={() => send(`Add ${c.name} from ${c.restaurant} to my cart`)}>
+              <Photo name={c.name} size="h-20 w-full" />
+              <b className="block">{c.name}</b>₹{c.price} · {c.restaurant}
+            </button>
+          ))}
+        </div>}
         {steps.map((s, i) => <p key={i} className="text-xs text-brand">⚙ {s.replaceAll("_", " ")}</p>)}
         {!busy && state.current.pending != null && log.length > 0 && <button className="rounded-lg bg-brand px-3 py-2 text-white" onClick={() => send("yes")}>Yes, confirm</button>}
         {busy && <p className="animate-pulse opacity-60">Genie is working…</p>}

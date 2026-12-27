@@ -175,6 +175,7 @@ async def run(app, authorization, profile, chat):
             pending = None  # any new request voids the old preview
             used = {"prompt_tokens": 0, "completion_tokens": 0}
             found, changed, corrected = [], False, False
+            cards = []
             for _ in range(12):
                 sink = asyncio.Queue()
                 SINK.set(sink)
@@ -207,7 +208,7 @@ async def run(app, authorization, profile, chat):
                     if (NOTHING.search(reply) or INVENTED.search(reply) and corrected) and found:
                         reply = "Here is what I found:\n" + "\n".join(f"• {x}" for x in found[:5])
                     yield {"reply": reply, "pending": pending and pending.model_dump(), "memory": memory[-30:],
-                           "usage": used, "changed": changed}
+                           "usage": used, "changed": changed, "cards": cards}
                     return
                 messages.append({"role": "assistant", "content": answer.get("content") or "", "tool_calls": calls})
                 for call in calls:
@@ -282,6 +283,7 @@ async def run(app, authorization, profile, chat):
                         if name == "add_to_cart" and not result.is_error:
                             yield {"sync": True}
                         if name == "search_restaurants" and not result.is_error:
+                            cards = [d | {"restaurant": r["name"]} for r in data["result"] if r["is_open"] for d in r["matches"][:1]][:4]
                             if data["result"]:
                                 yield {"view": {"ids": [r["id"] for r in data["result"]]}}
                             found += [f'{d["name"]}, ₹{d["price"]} at {r["name"]}' for r in data["result"] if r["is_open"] for d in r["matches"][:1]]

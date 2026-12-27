@@ -2,30 +2,68 @@
 
 ```mermaid
 flowchart LR
-  Web[React app] -->|REST, NDJSON chat| API[FastAPI]
-  Ext[External MCP client] -->|/mcp + bearer| MCP[MCP server]
-  API --> Agent[Genie agent] -->|MCP client| MCP
+  Web[React app] -->|REST| API[FastAPI]
+  Web -->|chat stream| Agent[Genie agent]
+  Agent -->|MCP client| MCP[MCP server /mcp]
+  External[Claude, Cursor, Inspector] -->|Streamable HTTP + bearer| MCP
+  API --> Services[commerce.py and groups.py]
+  MCP --> Services
+  Services --> DB[(PostgreSQL)]
   Agent --> LLM[Groq]
-  API --> S[commerce services]
-  MCP --> S --> DB[(PostgreSQL)]
 ```
 
+REST and MCP call the same functions, so the rules exist once. Genie calls `/mcp` inside the same process with the user's token, like an outside client.
+
+## Files
+| File | Job |
+|---|---|
+| api/routes.py | signup, login, tokens, eval token, profile, favourites, REST |
+| services/commerce.py | search, cart, preview, placing, tracking, cancel |
+| safety.py | allergen and diet rules |
+| mcp_server.py | eight tools and bearer check |
+| agent.py | model loop, streaming, the yes step |
+| groups.py | group orders, each dish checked against whoever added it |
+
+## Safety
+- Allergens, diet and closed restaurants are checked on add, preview and place.
+- A confirmation id belongs to one user, matches one cart snapshot, lasts 5 minutes and works once.
+- Restaurant descriptions never reach the model or MCP output.
+- Genie is not given place_order. The server calls it after the user says yes, twice above Rs 2,000.
+
+## Why the confirmation id is in code
+A model can ignore a prompt or be talked around. A database check cannot be.
+
+## Ask or act
+Genie searches when the request gives it something to search for, and asks one short question when it does not. If it claims nothing exists without searching, the code makes it search.
+
 ## Data model
-- `restaurants` 1—n `dishes`
-- `users` (profile as JSON) 1—n `tokens`, `cart_items`, `orders`
-- `orders`: a preview until `placed_at` is set; its id is the confirmation id.
+```mermaid
+erDiagram
+  restaurants ||--o{ dishes : has
+  users ||--o{ tokens : has
+  users ||--o{ cart_items : holds
+  dishes ||--o{ cart_items : in
+  users ||--o{ orders : places
+  users ||--o{ groups : hosts
+  groups ||--o{ group_items : contains
+```
+`orders` holds previews and placed orders, with a copy of items and prices.
 
-## Flows
-- **Auth:** scrypt password hashes; random tokens stored only as SHA-256, with expiry.
-- **Confirmation:** `preview_order` stores a 5-minute snapshot bound to the user. `place_order` rebuilds it and rejects changes, reuse or expiry. Above ₹2,000 needs a second yes.
-- **Lifecycle:** status is derived from time since placing (`order_speed`), so no background worker is needed.
-- **ETA:** slowest dish's preparation time plus 3 minutes per km from the city centre.
-
-## Guardrails (in code)
-Diet and allergens are checked on add, preview and place. Unknown allergens are rejected. Restaurant descriptions are never sent to a model. Every cart and order query is scoped to the user. The model is not given `place_order`; diet and allergy changes need the user's yes.
+## Hosting
+```mermaid
+flowchart LR
+  Browser --> Pages[Cloudflare Pages]
+  Pages -->|forwards /api and /mcp| Render[Render, FastAPI]
+  Render --> Neon[(Neon PostgreSQL)]
+  Render --> Groq
+```
 
 ## Trade-offs
-- One service for API, MCP and web: simple deployment, scales as one unit.
-- JSON profile: fewer tables, weaker database constraints.
-- Time-derived status: no worker, but not real delivery data.
-- In the web app's cart tab the Confirm button is the user's approval; over MCP the server cannot prove the external client asked its user.
+- Order status is worked out from the time placed: no background worker, but only a simulation.
+- Random database tokens instead of JWT: easy to revoke, one lookup per request.
+- One FastAPI app serves REST, MCP and the agent: simple to deploy, but they scale together.
+- The API has no request rate limiting yet.
+
+## Limits
+- An outside MCP client can set confirm_high_value itself; the server cannot know what its user said.
+- Going over budget is a warning, not a block.

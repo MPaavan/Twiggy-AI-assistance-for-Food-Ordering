@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { call } from "./services/api";
+import Photo from "./Photo";
 
 const card = "rounded-2xl bg-white p-4 shadow-sm";
 const btn = "rounded-full bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-40";
-const photo = (name: string) => `/photos/${name.replace(/\s*\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
-const Img = ({ name, size }: { name: string; size: string }) => <span className={`block shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand to-black ${size}`}><img className="h-full w-full object-cover" alt="" loading="lazy" src={photo(name)} onError={e => { e.currentTarget.style.display = "none"; }} /></span>;
 const fromUrl = () => new URLSearchParams(location.search).get("group") ?? "";
 
 function Hero({ title, text, children }: any) {
@@ -55,7 +54,7 @@ export default function Group({ restaurants, done }: { restaurants: any[]; done:
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {restaurants.filter(r => r.is_open).map(r => (
           <button key={r.id} className={`${card} p-2 text-left transition hover:-translate-y-1 hover:shadow-lg`} onClick={() => run(async () => open((await call("/groups", "POST", { restaurant_id: r.id })).code))}>
-            <Img name={r.cover ?? r.cuisine} size="h-32 w-full" />
+            <Photo rid={r.id} name={r.cover ?? r.cuisine} size="h-32 w-full" />
             <b className="mt-2 block">{r.name}</b>
             <span className="text-sm opacity-70">★ {r.rating} · {r.cuisine}</span>
           </button>
@@ -93,7 +92,7 @@ export default function Group({ restaurants, done }: { restaurants: any[]; done:
       <div className="grid gap-3 md:grid-cols-2">
         {data.dishes.map((d: any) => (
           <div key={d.id} className={`${card} flex items-center gap-3 p-3`}>
-            <Img name={d.name} size="h-20 w-20" />
+            <Photo name={d.name} size="h-20 w-20" />
             <span className="mr-auto"><b>{d.name}</b><br />₹{d.price} <span className="text-sm opacity-70">· spice {d.spice_level}/5</span></span>
             <button className={btn} onClick={() => set(d.id, mine(d.id) + 1)}>{mine(d.id) ? `Add (${mine(d.id)})` : "Add"}</button>
           </div>
